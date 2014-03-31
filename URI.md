@@ -32,7 +32,7 @@ console.log( URI.build(urlObject) );
 [BLOB API](https://developer.mozilla.org/en-US/docs/Web/API/URL.createObjectURL) との名前衝突を避けるために、URL ではなく URI としています。
 
 ## URI
-URI():URLString は、Browser, WebWorkers 上で location.href(現在表示しているページのURL)を返します。
+URI():URLString は、Browser, WebWorkers 上で location.href(現在表示しているページのURL)を返します。  
 Node.js 上では、空文字列("") を返します。  
   
 BLOB から動的に生成されたWebWorker上では、"blob://..." を返します。 
