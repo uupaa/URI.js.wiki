@@ -43,7 +43,7 @@ URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment
 <a name="prop-list"></a>
 ### property list
 
-| property     | value       | [URI.build](#URI.build) が<br />参照するプロパティ |
+| URL.parse が<br />生成するプロパティ     | value       | [URI.build](#URI.build) が<br />参照するプロパティ |
 |--------------|-------------|-------------------------|
 | URLObject.href     | 引数でわたされた url です |  |
 | URLObject.protocol | スキーム文字列です。相対パスを指定した場合は、空文字列になります | ◯ |
