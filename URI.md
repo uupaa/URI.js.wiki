@@ -268,15 +268,25 @@ URI.resolve("../a/index.html");
 ## URI.normalize
 URI.normalize(url):URLString は、ある程度の url の表記のブレを吸収し、正規化した形の URL を返します。
 
+- トリプルドット(...) は無視します
+- ダブルスラッシュやトリプルスラッシュはシングルスラッシュ(/) に変換します
+
 ```js
 function URI_normalize(url) { // @arg URLString:
                               // @ret URLString:
                               // @help: URI.normalize
                               // @desc: Path normalize.
+//{@assert
+    _if(!Valid.type(url, "String"), "URI.normalize(url)");
+//}@assert
+
     var obj = URI_parse(url);
     var normalizedPath = obj["dir"].split("/").reduce(function(result, path) {
             if (path === "..") {
                 result.pop();
+                if (!result.length) {
+                    result.unshift("/"); // root dir
+                }
             } else if ( !/^\.+$/.test(path) ) {
                 result.push(path);
             }
@@ -284,15 +294,222 @@ function URI_normalize(url) { // @arg URLString:
         }, []).join("/");
 
     // tidy slash "///" -> "/"
-    obj["pathname"] = ("/" + normalizedPath + "/").replace(/\/+/g, "/") +
-                             obj["file"];
+    var result = (normalizedPath + "/").replace(/\/+/g, "/") + obj["file"];
+
+    obj["pathname"] = result;
     return URI_build(obj);
 }
 ```
 
 ```js
-URI.normalize("dir/.../a.file") -> "/dir/a.file"
+URI.normalize("dir/dir2///.//.../a.file") -> "dir/dir2/a.file"
+URI.normalize("dir/.../a.file") -> "dir/a.file"
 URI.normalize("../../../../a.file") -> "/a.file"
 URI.normalize("http://example.com/../../../../a.file") -> "http://example.com/a.file"
 URI.normalize("http://example.com/././//./.../a.file") -> "http://example.com/a.file"
+```
+
+## URI.isAbsolute
+URI.isAbsolute(url):Boolean は、url が絶対 URL なら true を返します。
+
+```js
+function URI_isAbsolute(url) { // @arg URLString:
+                               // @ret Boolean: true is absolute url
+                               // @help: URI.isAbsolute
+                               // @desc: URL is absolute.
+    return /^(https?|wss?):/.test(url) ? REGEXP_URL.test(url)
+                                       : REGEXP_FILE.test(url);
+}
+```
+
+## URI.isRelative
+URI.isRelative(url):Boolean は、url が相対 URL なら true を返します。
+
+```js
+function URI_isRelative(url) { // @arg URLString:
+                               // @ret Boolean: true is relative url
+                               // @help: URI.isRelative
+                               // @desc: URL is relative.
+    return REGEXP_URL.test("http://a.a/" + url.replace(/^\/+/, ""));
+}
+```
+
+## URI.buildQuery
+
+URI.buildQuery(queryObject:URLQueryObject, joint:String = "&"):URLQueryString は、queryObject を joint で結合した QueryString を返します。
+
+```js
+function URI_buildQuery(queryObject, // @arg URLQueryObject: { key1: "a", key2: "b", key3: [0, 1] }
+                        joint) {     // @arg String(= "&"): joint string "&" or "&amp;" or ";"
+                                     // @ret URLQueryString: "key1=a&key2=b&key3=0&key3=1"
+                                     // @help: URI.buileQuery
+                                     // @desc: build query string
+    joint = joint || "&";
+
+    var rv = [];
+
+    for (var key in queryObject) {
+        var encodedKey = URI["encode"](key);
+        var value = queryObject[key];
+
+        if (!Array.isArray(value)) {
+            value = [value]; // to Array
+        }
+        // "key3=0&key3=1"
+        for (var token = [], i = 0, iz = value.length; i < iz; ++i) {
+            token.push( encodedKey + "=" + URI["encode"](value[i]) );
+        }
+        rv.push( token.join(joint) );
+    }
+    return rv.join(joint); // "key1=a&key2=b&key3=0&key3=1"
+}
+```
+
+```js
+var queryObject = URI.parse("http://example.com/dir/file.exe?key=value&key=value2#hash").query;
+
+console.log(JSON.stringify(queryObject)); // { "key": ["value", "value2"] } 
+
+URI.buildQuery(queryObject) // "key=value&key=value2"
+```
+
+
+
+## URI.parseQuery
+
+URI.parseQuery(queryString:URLString/URLQueryString):URLQueryObject は、URL または QueryString を受け取り、QueryString 部分を分解した URLQueryObject を返します。 
+
+```js
+function URI_parseQuery(queryString) { // @arg URLString/URLQueryString: "key1=a;key2=b;key3=0;key3=1"
+                                       // @ret URLQueryObject: { key1: "a", key2: "b", key3: ["0", "1"] }
+                                       // @help: URI.parseQuery
+                                       // @desc: parse query string
+
+    function _parseQuery(_, key, value) {
+        var encodedKey   = URI["encode"](key),
+            encodedValue = URI["encode"](value);
+
+        if ( rv[encodedKey] ) {
+            if ( Array.isArray(rv[encodedKey]) ) {
+                rv[encodedKey].push(encodedValue);
+            } else {
+                rv[encodedKey] = [ rv[encodedKey], encodedValue ];
+            }
+        } else {
+            rv[encodedKey] = encodedValue;
+        }
+        return "";
+    }
+
+    var rv = {};
+
+    if (queryString.indexOf("?") >= 0) {
+        // pickup "http://example.com/dir/file.exe?key=value#hash"
+        //                                         ~~~~~~~~~
+        queryString = queryString.split("?")[1].split("#")[0];
+    }
+    queryString.replace(/&amp;|&|;/g, ";"). // &amp; or & or ; -> ;
+                replace(/(?:([^\=]+)\=([^\;]+);?)/g, _parseQuery);
+    return rv;
+}
+```
+
+```js
+var queryObject = URI.parseQuery("http://example.com/dir/file.exe?key=value&key=value2#hash");
+
+console.log(JSON.stringify(queryObject)); // { "key": ["value", "value2"] } 
+```
+
+
+## URI.encode
+URI.encode(source:String):String は encodeURIComponent 互換実装です。  
+encodeURIComponent が利用できない環境向けに機能を提供します。
+
+
+```js
+function URI_encode(source) { // @arg String:
+                              // @ret String: percent encoded string
+                              // @help: URI.encode
+                              // @desc: encodeURIComponent impl
+    function _hex(num) {
+        return (num < 16) ? "0" + num.toString(16)  // 0x00 ~ 0x0f
+                          :       num.toString(16); // 0x10 ~ 0xff
+    }
+
+    var rv = [], i = 0, iz = source.length, c = 0, safe;
+
+    for (; i < iz; ++i) {
+        c = source.charCodeAt(i);
+
+        if (c < 0x80) { // encode ASCII(0x00 ~ 0x7f)
+            safe = c === 95 ||              // _
+                   (c >= 48 && c <=  57) || // 0~9
+                   (c >= 65 && c <=  90) || // A~Z
+                   (c >= 97 && c <= 122);   // a~z
+
+            if (!safe) {
+                safe = c === 33  || // !
+                       c === 45  || // -
+                       c === 46  || // .
+                       c === 126 || // ~
+                       (c >= 39 && c <= 42); // '()*
+            }
+            if (safe) {
+                rv.push(source.charAt(i));
+            } else {
+                rv.push("%", _hex(c));
+            }
+        } else if (c < 0x0800) { // encode UTF-8
+            rv.push("%", _hex(((c >>>  6) & 0x1f) | 0xc0),
+                    "%", _hex( (c         & 0x3f) | 0x80));
+        } else if (c < 0x10000) { // encode UTF-8
+            rv.push("%", _hex(((c >>> 12) & 0x0f) | 0xe0),
+                    "%", _hex(((c >>>  6) & 0x3f) | 0x80),
+                    "%", _hex( (c         & 0x3f) | 0x80));
+        }
+    }
+    return rv.join("");
+}
+```
+
+
+## URI.decode
+URI.decode(source:String):String は decodeURIComponent 互換実装です。  
+decodeURIComponent が利用できない環境向けに機能を提供します。
+
+
+```js
+function URI_decode(source) { // @arg String: percent encoded string.
+                              // @ret String: decode string.
+                              // @throws: Error("invalid URI.decode")
+                              // @help: URI.decode
+                              // @desc: decodeURIComponent impl.
+    return source.replace(/(%[\da-f][\da-f])+/g, function(match) {
+        var rv = [];
+        var ary = match.split("%").slice(1), i = 0, iz = ary.length;
+        var a = 0, b = 0, c = 0; // UTF-8 bytes
+
+        for (; i < iz; ++i) {
+            a = parseInt(ary[i], 16);
+
+            if (a !== a) { // isNaN(a)
+                throw new Error("invalid URI.decode");
+            }
+
+            // decode UTF-8
+            if (a < 0x80) { // ASCII(0x00 ~ 0x7f)
+                rv.push(a);
+            } else if (a < 0xE0) {
+                b = parseInt(ary[++i], 16);
+                rv.push((a & 0x1f) <<  6 | (b & 0x3f));
+            } else if (a < 0xF0) {
+                b = parseInt(ary[++i], 16);
+                c = parseInt(ary[++i], 16);
+                rv.push((a & 0x0f) << 12 | (b & 0x3f) << 6
+                                         | (c & 0x3f));
+            }
+        }
+        return String.fromCharCode.apply(null, rv);
+    });
+}
 ```
