@@ -310,7 +310,8 @@ URI.normalize("http://example.com/././//./.../a.file") -> "http://example.com/a.
 ```
 
 ## URI.isAbsolute
-URI.isAbsolute(url):Boolean は、url が絶対 URL なら true を返します。
+URI.isAbsolute(url):Boolean は、url がスキーム文字列から始まる 絶対 URL なら true を返します。  
+URLとして不正な場合は false になることがあります。
 
 ```js
 function URI_isAbsolute(url) { // @arg URLString:
@@ -323,7 +324,8 @@ function URI_isAbsolute(url) { // @arg URLString:
 ```
 
 ## URI.isRelative
-URI.isRelative(url):Boolean は、url が相対 URL なら true を返します。
+URI.isRelative(url):Boolean は、url がスキーム文字列を持たない 相対パス(相対URL) なら true を返します。  
+パスが不正な場合は false になることがあります。
 
 ```js
 function URI_isRelative(url) { // @arg URLString:
