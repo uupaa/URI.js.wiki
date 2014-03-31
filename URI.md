@@ -8,6 +8,11 @@ URI():URLString は、location.href (現在表示しているページのURL)ま
 Browser と WebWorkers が location.href を持っています。  
 BLOB URL から動的に生成した WebWorkers は "blob://...." を返します。
 
+```js
+URI() // "file://localhost/Users/USER_NAME/path/index.html"
+```
+
+
 ## URI.parse
 URI.parse(url:URLString):URLObject は、url を分解し、各要素を格納した URLObject を返します。
 
