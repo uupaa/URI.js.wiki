@@ -1,12 +1,21 @@
 # URI.js
 
-URI.js は、URL を分解し元に戻す機能を提供します。  
-絶対URL, 相対パス, file shceme のパスを扱えます。 
+URI.js は、URL を分解し元に戻す機能を提供します。
+
+## URI
+URI():URLString は、location.href (現在表示しているページのURL)または空文字列("")を返します。
+
+Browser と WebWorkers が location.href を持っています。  
+BLOB URL から動的に生成した WebWorkers は "blob://...." を返します。
+
+## URI.parse
+URI.parse(url:URLString):URLObject は、url を分解し、各要素を格納した URLObject を返します。
+
+URI.parse(url) で生成した URLObject を [URI.build](#URI.build)(object) に渡すことで、元の URL に戻す事ができます。 
 
 ```js
-var urlObject = URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment");
-
-urlObject = {
+URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment");
+{
     href:        - String:  "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment"
     protocol:    - String:  "http:"
     scheme:      - String:  "http:"
@@ -23,22 +32,30 @@ urlObject = {
     query:       - URLQueryObject: { a: "b", c: "d" }
     fragment:    - String:  "#fragment"
     error:       - Boolean: true is error(invalid URL)
-};
-
-console.log( URI.build(urlObject) );
-    // -> http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment
+}
 ```
 
-[BLOB API](https://developer.mozilla.org/en-US/docs/Web/API/URL.createObjectURL) との名前衝突を避けるために、URL ではなく URI としています。
+| property     | value       |
+|--------------|-------------|
+| URLObject.href     | 引数でわたされた url  |
+| URLObject.protocol | スキーム文字列です。相対パスを指定した場合は、空文字列になります |
+| URLObject.scheme   | URLObject.protocol と同じです |
+| URLObject.secure   | https://... または wss://... で true になります |
+| URLObject.host     | Basic認証用の文字列 + ホスト名 + ポート番号です |
+| URLObject.auth     | Basic認証用の文字列("user:password") です |
+| URLObject.hostname | ホスト名です |
+| URLObject.port     | ポート番号です。file:/// や、相対パスを指定した場合は 0 になります |
+| URLObject.path     | ディレクトリ + ファイル + QueryString + Hash です |
+| URLObject.pathname | ディレクトリ + ファイル です |
+| URLObject.dir      | ディレクトリ です。先頭に . または / が付く場合があります |
+| URLObject.file     | ファイル です |
+| URLObject.search   | QueryString です。先頭に ? が付きます |
+| URLObject.query    | QueryString を URI.parseQuery で分解した結果のオブジェクトです |
+| URLObject.fragment | Hash です。先頭に # が付きます |
+| URLObject.file     | ファイル です |
+| URLObject.error    | URLが不正な場合に true になります |
 
-## URI
-URI():URLString は、Browser, WebWorkers 上で location.href(現在表示しているページのURL)を返します。  
-Node.js 上では、空文字列("") を返します。  
-  
-BLOB から動的に生成されたWebWorker上では、"blob://..." を返します。 
 
-## URI.parse
-URI.parse(url:URLString):URLObject は、url を分解し、各要素を格納した URLObject を返します。
 
 ```js
 function URI_parse(url) { // @arg URLString: absolute url or relative url
@@ -179,3 +196,40 @@ obj = URI.parse("http://example.com/?a=b&a=c")
 }
 ```
 
+## URI.build
+
+URI.build(obj:URLObject):URLString は、 [URI.parse](#URI.parse) が生成する URLObject を元に、URL文字列を生成します。
+
+以下のプロパティを参照し文字列化します。
+
+| property |              |
+|----------|--------------|
+| protocol |              |
+| host     |              |
+| pathname |              |
+| search   |              |
+| fragment |              |
+
+```js
+URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment");
+{
+    href:        - String:  "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment"
+    protocol:    - String:  "http:"
+    scheme:      - String:  "http:"
+    secure:      - Boolean: false
+    host:        - String:  "user:pass@example.com:8080". [!] has auth information
+    auth:        - String:  "user:pass"
+    hostname:    - String:  "example.com"
+    port:        - Number:  8080
+    path:        - String:  "/dir1/dir2/file.ext?a=b;c=d#fragment"
+    pathname:    - String:  "/dir1/dir2/file.ext"
+    dir:         - String:  "/dir1/dir2/"                 [!] has last slash
+    file:        - String:  "file.ext"
+    search:      - String:  "?a=b;c=d"
+    query:       - URLQueryObject: { a: "b", c: "d" }
+    fragment:    - String:  "#fragment"
+    error:       - Boolean: true is error(invalid URL)
+}
+
+URI.build(urlObject); // -> http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment
+```
