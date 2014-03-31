@@ -233,3 +233,66 @@ URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment
 
 URI.build(urlObject); // -> http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment
 ```
+
+## URI.resolve
+
+URI.resolve(url:URLString):URLString は、相対 URL から絶対 URL を生成します。 
+ブラウザで表示しているページを基準として、パスを解決します。
+ 
+このメソッドは、Browser 専用です。 WebWorkers, Node.js 環境では機能しません。  
+
+Node.js では、[URL.resolve](http://nodejs.org/api/url.html#url_url_resolve_from_to) で代用してください。
+
+```js
+function URI_resolve(url) { // @arg URLString: relative URL or absolute URL
+                            // @ret URLString: absolute URL
+                            // @help: URI.resolve
+                            // @desc: Convert relative URL to absolute URL.
+    if (URI_isAbsolute(url)) {
+        return url;
+    }
+    if ("document" in global) { // in Browser
+        var a = global["document"]["createElement"]("a");
+
+        a["setAttribute"]("href", url);       // <a href="hoge.htm">
+        return a["cloneNode"](false)["href"]; // -> "http://example.com/hoge.htm"
+    }
+    throw new Error("URI.resolve will not work");
+}
+```
+
+```js
+URI.resolve("../a/index.html");
+```
+
+## URI.normalize
+URI.normalize(url):URLString は、ある程度の url の表記のブレを吸収し、正規化した形の URL を返します。
+
+```js
+function URI_normalize(url) { // @arg URLString:
+                              // @ret URLString:
+                              // @help: URI.normalize
+                              // @desc: Path normalize.
+    var obj = URI_parse(url);
+    var normalizedPath = obj["dir"].split("/").reduce(function(result, path) {
+            if (path === "..") {
+                result.pop();
+            } else if ( !/^\.+$/.test(path) ) {
+                result.push(path);
+            }
+            return result;
+        }, []).join("/");
+
+    // tidy slash "///" -> "/"
+    obj["pathname"] = ("/" + normalizedPath + "/").replace(/\/+/g, "/") +
+                             obj["file"];
+    return URI_build(obj);
+}
+```
+
+```js
+URI.normalize("dir/.../a.file") -> "/dir/a.file"
+URI.normalize("../../../../a.file") -> "/a.file"
+URI.normalize("http://example.com/../../../../a.file") -> "http://example.com/a.file"
+URI.normalize("http://example.com/././//./.../a.file") -> "http://example.com/a.file"
+```
