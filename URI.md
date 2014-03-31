@@ -206,7 +206,7 @@ obj = URI.parse("http://example.com/?a=b&a=c")
 
 URI.build(obj:URLObject):URLString は、 [URI.parse](#URI.parse) が生成する URLObject を元に、URL文字列を生成します。
 
-[どのプロパティを利用して文字列を生成するかの一覧](#prop-list)を参照してください。
+どのプロパティを元に URL を生成するかは、 [URLObject property list](#prop-list)を参照してください。
 
 ```js
 URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment");
