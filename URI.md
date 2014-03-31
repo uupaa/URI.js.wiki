@@ -40,7 +40,8 @@ URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment
 }
 ```
 
-| property     | value       | URI.build が参照するプロパティ |
+<a name="prop-table">
+| property     | value       | [URI.build](#URI.build) が<br />参照するプロパティ |
 |--------------|-------------|-------------------------|
 | URLObject.href     | 引数でわたされた url です |  |
 | URLObject.protocol | スキーム文字列です。相対パスを指定した場合は、空文字列になります | ◯ |
@@ -50,8 +51,8 @@ URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment
 | URLObject.auth     | Basic認証用の文字列("user:password") です | |
 | URLObject.hostname | ホスト名です | |
 | URLObject.port     | ポート番号です。file:/// や、相対パスを指定した場合は 0 になります | |
-| URLObject.path     | ディレクトリ + ファイル + QueryString + Hash です | ◯ |
-| URLObject.pathname | ディレクトリ + ファイル です | |
+| URLObject.path     | ディレクトリ + ファイル + QueryString + Hash です |  |
+| URLObject.pathname | ディレクトリ + ファイル です | ◯ |
 | URLObject.dir      | ディレクトリ です。先頭に . または / が付く場合があります | |
 | URLObject.file     | ファイル です | |
 | URLObject.search   | QueryString です。先頭に ? が付きます | ◯ |
@@ -204,15 +205,7 @@ obj = URI.parse("http://example.com/?a=b&a=c")
 
 URI.build(obj:URLObject):URLString は、 [URI.parse](#URI.parse) が生成する URLObject を元に、URL文字列を生成します。
 
-以下のプロパティを参照し文字列化します。
-
-| property |              |
-|----------|--------------|
-| protocol |              |
-| host     |              |
-| pathname |              |
-| search   |              |
-| fragment |              |
+[どのプロパティを利用して文字列を生成するか](#prop-table)の一覧を参照してください。
 
 ```js
 URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment");
