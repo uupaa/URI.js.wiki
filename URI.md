@@ -40,25 +40,24 @@ URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment
 }
 ```
 
-| property     | value       |
-|--------------|-------------|
-| URLObject.href     | 引数でわたされた url  |
-| URLObject.protocol | スキーム文字列です。相対パスを指定した場合は、空文字列になります |
-| URLObject.scheme   | URLObject.protocol と同じです |
-| URLObject.secure   | https://... または wss://... で true になります |
-| URLObject.host     | Basic認証用の文字列 + ホスト名 + ポート番号です |
-| URLObject.auth     | Basic認証用の文字列("user:password") です |
-| URLObject.hostname | ホスト名です |
-| URLObject.port     | ポート番号です。file:/// や、相対パスを指定した場合は 0 になります |
-| URLObject.path     | ディレクトリ + ファイル + QueryString + Hash です |
-| URLObject.pathname | ディレクトリ + ファイル です |
-| URLObject.dir      | ディレクトリ です。先頭に . または / が付く場合があります |
-| URLObject.file     | ファイル です |
-| URLObject.search   | QueryString です。先頭に ? が付きます |
-| URLObject.query    | QueryString を URI.parseQuery で分解した結果のオブジェクトです |
-| URLObject.fragment | Hash です。先頭に # が付きます |
-| URLObject.file     | ファイル です |
-| URLObject.error    | URLが不正な場合に true になります |
+| property     | value       | URI.build が参照するプロパティ |
+|--------------|-------------|-------------------------|
+| URLObject.href     | 引数でわたされた url です |  |
+| URLObject.protocol | スキーム文字列です。相対パスを指定した場合は、空文字列になります | ◯ |
+| URLObject.scheme   | URLObject.protocol と同じです | |
+| URLObject.secure   | https://... または wss://... で true になります | |
+| URLObject.host     | Basic認証用の文字列 + ホスト名 + ポート番号です | ◯ |
+| URLObject.auth     | Basic認証用の文字列("user:password") です | |
+| URLObject.hostname | ホスト名です | |
+| URLObject.port     | ポート番号です。file:/// や、相対パスを指定した場合は 0 になります | |
+| URLObject.path     | ディレクトリ + ファイル + QueryString + Hash です | ◯ |
+| URLObject.pathname | ディレクトリ + ファイル です | |
+| URLObject.dir      | ディレクトリ です。先頭に . または / が付く場合があります | |
+| URLObject.file     | ファイル です | |
+| URLObject.search   | QueryString です。先頭に ? が付きます | ◯ |
+| URLObject.query    | QueryString を URI.parseQuery で分解した結果のオブジェクトです | |
+| URLObject.fragment | Hash です。先頭に # が付きます | ◯ |
+| URLObject.error    | URLが不正な場合に true になります | |
 
 
 
