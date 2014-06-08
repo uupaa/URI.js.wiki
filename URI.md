@@ -2,11 +2,11 @@
 
 URI.js は、URLとパスに関する機能を提供します
 
-- [URLをバラバラに分解](#urlparse)し、[バラバラになった情報からURLを復元](#urlbuild)する
-- [相対URLを解決し](#urlresolve)、絶対URLに変換する
-- [一部が破損しているパスの正規化](#urlnormalize)を行う
-- [絶対URLの判別](#urlisabsolute)と[相対URLの判別](#urlisrelative)を行う
-- [QueryStringの分解](#urlparsequery)と、[バラバラになった情報からQueryStringを復元](#urlbuildquery)する
+- [URLをバラバラに分解](#uriparse)し、[バラバラになった情報からURLを復元](#uribuild)する
+- [相対URLを解決し](#uriresolve)、絶対URLに変換する
+- [一部が破損しているパスの正規化](#urinormalize)を行う
+- [絶対URLの判別](#uriisabsolute)と[相対URLの判別](#uriisrelative)を行う
+- [QueryStringの分解](#uriparsequery)と、[バラバラになった情報からQueryStringを復元](#uribuildquery)する
 - encodeURIComponent と decodeURIComponent の polyfill 実装の提供
 
 ## URLObject
