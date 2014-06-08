@@ -47,7 +47,7 @@ URLObject に格納されている情報をまとめると、このようにな�
 
 | key | value | note        |
 |---------------|-----------------------|-------------|
-| href          | "http://...#fragment" | URI.parse の引数で与えた URL そのものが格納されています |
+| href          | "http://...#fragment" | URI.parse の引数(url)のコピーです |
 | protocol      | "http:" | プロトコルです。<br /> `"http:", "https:", "ws:", "wss:"` または 空文字列になります |
 | scheme        | "http:" | protocol の別名です |
 | origin        | "http://example.com:8080" | プロトコル + ホスト名 + ポート番号です |
