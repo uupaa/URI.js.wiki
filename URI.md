@@ -11,7 +11,7 @@ URI.js は、URLとパスに関する機能を提供します
 
 ## URLObject
 
-URLObject は、 URI(), URI.pase() が返す URLString を分解した結果を格納した Object です。
+URLObject は、 [URI.parse](#uriparse) が返す URLString を分解した結果を格納した Object です。
 
 
 ```js
