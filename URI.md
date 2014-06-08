@@ -1,56 +1,82 @@
 # URI.js
 
-URI.js は、URL を分解し元に戻す機能を提供します。
+URI.js は、URLとパスに関する機能を提供します
 
-## URI
-URI():URLString は、location.href (現在表示しているページのURL)または空文字列("")を返します。
+- [URLをバラバラに分解](#urlparse)し、[バラバラになった情報からURLを復元](#urlbuild)する
+- [相対URLを解決し](#urlresolve)、絶対URLに変換する
+- [一部が破損しているパスの正規化](#urlnormalize)を行う
+- [絶対URLの判別](#urlisabsolute)と[相対URLの判別](#urlisrelative)を行う
+- [QueryStringの分解](#urlparsequery)と、[バラバラになった情報からQueryStringを復元](#urlbuildquery)する
+- encodeURIComponent と decodeURIComponent の polyfill 実装の提供
 
-Browser と WebWorkers が location.href を持っています。  
-BLOB URL から動的に生成した WebWorkers は "blob://...." を返します。
+## URLObject
+
+URLObject は、 URI(), URI.pase() が返す URLString を分解した結果を格納した Object です。
+
 
 ```js
-URI() // "file://localhost/Users/USER_NAME/path/index.html"
+var url = "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment");
+var urlObject = URI.pase(url);
 ```
 
+上記のコードの実行結果です。
 
-## URI.parse
-URI.parse(url:URLString):URLObject は、url を分解し、各要素を格納した URLObject を返します。
+| urlObject property | value | note        |
+|---------------|-----------------------|-------------|
+| href          | "http://user:pass@exa...#fragment" | 引数で与えた URL です |
+| protocol      | "http:" | プロトコルです。<br /> "http:", "https:", "ws:", "wss:" または 空文字列になります |
+| scheme        | "http:" | protocol と同じです |
+| origin        | "http://example.com:8080" | プロトコル + ホスト名 + ポート番号です |
+| host          | "example.com:8080" | ホスト名 + ポート番号です |
+| hostname      | "example.com" | ホスト名です |
+| port          | "8080" | ポート番号です。<br />ポート番号が不明な場合は空になります |
+| secure        | false  | https か wss で true になります |
+| auth          | "user:pass" | Basic認証用の文字列("username:password") です |
+| username      | "user" | Basic認証用のユーザ名です |
+| password      | "pass" | Basic認証用のパスワードです |
+| path          | "/dir1/dir2/file.ext?a=b;c=d#fragment" | pathname + search + fragment です |
+| pathname      | "/dir1/dir2/file.ext" | パス情報です |
+| dir           | "/dir1/dir2/"         | ディレクトリパス情報です。<br />先頭はドットやスラッシュで始まる場合があります。<br />パスの末尾は "/" で終わります |
+| file          | "file.ext" | ファイル情報です |
+| search        | "?a=b;c=d" | QueryString です |
+| fragment      | "#fragment" | fragment 情報です。先頭に # が付きます |
+| hash          | "#fragment" | fragment と一緒です |
+| error         | false  | URLが不正な場合に true になります |
 
-URI.parse(url) で生成した URLObject を [URI.build](#URI.build)(object) に渡すことで、元の URL に戻す事ができます。 
+
+## URI
+URI(url:URLString):[URLObject][] は、 [URI.parse](#uriparse)(url) の結果を返します。
 
 ```js
-URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment");
-{
-    href:        - String:  "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment"
-    protocol:    - String:  "http:"
-    scheme:      - String:  "http:"
-    secure:      - Boolean: false
-    host:        - String:  "user:pass@example.com:8080". [!] has auth information
-    auth:        - String:  "user:pass"
-    hostname:    - String:  "example.com"
-    port:        - Number:  8080
-    path:        - String:  "/dir1/dir2/file.ext?a=b;c=d#fragment"
-    pathname:    - String:  "/dir1/dir2/file.ext"
-    dir:         - String:  "/dir1/dir2/"                 [!] has last slash
-    file:        - String:  "file.ext"
-    search:      - String:  "?a=b;c=d"
-    query:       - URLQueryObject: { a: "b", c: "d" }
-    fragment:    - String:  "#fragment"
-    error:       - Boolean: true is error(invalid URL)
+function URI(url) { // @ret URLString
+                    // @ret URLObject - URI.parse(urlString) result
+    return URI.parse(url);
 }
 ```
 
+## URI.parse
+URI.parse(url:URLString):[URLObject][] は、url を分解し、各要素を格納した URLObject を返します。
+
+URI.parse(url) で生成した URLObject を [URI.build](#uribuild)(urlObject) に渡すことで、元の URL に戻す事ができます。 
+
+
+
 ```js
-function URI_parse(url) { // @arg URLString: absolute url or relative url
-                          // @ret URLObject: { href, ... fragment, error }
-                          // @help: URI.parse
-                          // @desc: parse URL
+function URI_parse(url) { // @arg URLString - absolute url or relative url
+                          // @ret URLObject - { href, ... fragment, error }
+                          // @desc parse URL
+//{@dev
+    Valid(Valid.type(url, "String"), URI_parse, "url");
+//}@dev
+
     var m = REGEXP_FILE.exec(url);
 
     if (m) {
         return _createURLObject({
             "href":     url,
             "protocol": m[1],
+            "hostname": "",
+            "port":     "",
             "path":    (m[2] || "") + (m[3] || "") + (m[4] || ""),
             "pathname": m[2],
             "search":   m[3],
@@ -63,10 +89,10 @@ function URI_parse(url) { // @arg URLString: absolute url or relative url
             "href":     url,
             "protocol": m[1],
             "secure":   m[1] === "https:" || m[1] === "wss:",
-            "host":     m[2],
+          //"host":     m[2], // user:pass@example.com:8080
             "auth":     m[3],
             "hostname": m[4],
-            "port":     m[5] ? +m[5] : (PORT_NUMBER[m[1]] || 0),
+            "port":     m[5] ? m[5] : (PORT_NUMBER[m[1]] || ""),
             "path":    (m[6] || "") + (m[7] || "") + (m[8] || ""),
             "pathname": m[6],
             "search":   m[7],
@@ -77,6 +103,9 @@ function URI_parse(url) { // @arg URLString: absolute url or relative url
     if (m) {
         return _createURLObject({
             "href":     url,
+            "protocol": "",
+            "hostname": "",
+            "port":     "",
             "path":    (m[1] || "") + (m[2] || "") + (m[3] || ""),
             "pathname": m[1],
             "search":   m[2],
@@ -88,148 +117,141 @@ function URI_parse(url) { // @arg URLString: absolute url or relative url
 ```
 
 ```js
+// URLの分解
+
 obj = URI.parse("http://example.com/dir/file.ext?query=value#hash")
 {
-  auth: "",
-  dir: "/dir",
-  error: false,
-  file: "file.ext",
-  fragment: "#hash",
-  host: "example.com",
-  hostname: "example.com",
-  href: "http://example.com/dir/file.ext?query=value#hash",
-  path: "/dir/file.ext?query=value#hash",
-  pathname: "/dir/file.ext",
-  port: 80,
-  protocol: "http:",
-  query: { query: "value },
-  scheme: "http:",
-  search: "?query=value",
-  secure: false
+  "href": "http://example.com/dir/file.ext?query=value#hash",
+  "protocol": "http:",
+  "secure": false,
+  "auth": "",
+  "hostname": "example.com",
+  "port": "80",
+  "path": "/dir/file.ext?query=value#hash",
+  "pathname": "/dir/file.ext",
+  "search": "?query=value",
+  "fragment": "#hash",
+  "scheme": "http:",
+  "origin": "http://example.com:80",
+  "host": "example.com:80",
+  "username": "",
+  "password": "",
+  "dir": "/dir",
+  "file": "file.ext",
+  "hash": "#hash",
+  "error": false
 }
 ```
 
 ```js
+// 相対パスの分解
+
 obj = URI.parse("./dir/file.ext?a=b#hash")
 {
-  auth: "",
-  dir: "./dir",
-  error: false,
-  file: "file.ext",
-  fragment: "#hash",
-  host: "",
-  hostname: "",
-  href: "./dir/file.ext?a=b#hash",
-  path: "./dir/file.ext?a=b#hash",
-  pathname: "./dir/file.ext",
-  port: 0,
-  protocol: "",
-  query: { a: "b" }
-  scheme: "",
-  search: "?a=b",
-  secure: false
+  "href": "./dir/file.ext?a=b#hash",
+  "protocol": "",
+  "hostname": "",
+  "port": "",
+  "path": "./dir/file.ext?a=b#hash",
+  "pathname": "./dir/file.ext",
+  "search": "?a=b",
+  "fragment": "#hash",
+  "scheme": "",
+  "origin": "",
+  "host": "",
+  "secure": false,
+  "auth": "",
+  "username": "",
+  "password": "",
+  "dir": "./dir",
+  "file": "file.ext",
+  "hash": "#hash",
+  "error": false
 }
 ```
 
 ```js
+// fileパスの分解
+
 obj = URI.parse("file://localhost/dir/file.ext?a=b#hash")
 {
-  auth: "",
-  dir: "/dir",
-  error: false,
-  file: "file.ext",
-  fragment: "#hash",
-  host: "",
-  hostname: "",
-  href: "file://localhost/dir/file.ext?a=b#hash",
-  path: "/dir/file.ext?a=b#hash",
-  pathname: "/dir/file.ext",
-  port: 0,
-  protocol: "file:",
-  query: { a: "b" },
-  scheme: "file:",
-  search: "?a=b",
-  secure: false,
+  "href": "file://localhost/dir/file.ext?a=b#hash",
+  "protocol": "file:",
+  "hostname": "",
+  "port": "",
+  "path": "/dir/file.ext?a=b#hash",
+  "pathname": "/dir/file.ext",
+  "search": "?a=b",
+  "fragment": "#hash",
+  "scheme": "file:",
+  "origin": "file://",
+  "host": "",
+  "secure": false,
+  "auth": "",
+  "username": "",
+  "password": "",
+  "dir": "/dir",
+  "file": "file.ext",
+  "hash": "#hash",
+  "error": false
 }
 ```
 
 URI.parse("file://localhost/dir/file.ext?a=b#hash") と  
-URI.parse("file:///dir/file.ext?a=b#hash") は同じ結果になります。
+URI.parse("file:///dir/file.ext?a=b#hash") は、ほぼ同じ結果になります(URLObject.href の値が異なります)。
 
-QueryString に同じキーを指定すると、 URLObject.query が配列になります
-```js
-obj = URI.parse("http://example.com/?a=b&a=c")
-{
-  auth: "",
-  dir: "",
-  error: false,
-  file: "",
-  fragment: "",
-  host: "example.com",
-  hostname: "example.com",
-  href: "http://example.com/?a=b&a=c",
-  path: "/?a=b&a=c",
-  pathname: "/",
-  port: 80,
-  protocol: "http:",
-  query: { a: ["b", "c"] }  ← ここです
-  scheme: "http:",
-  search: "?a=b&a=c",
-  secure: false
-}
-```
-
-
-<a name="prop-list"></a>
-### URLObject property list
-
-| URL.parse が<br />生成するプロパティ     | value       | [URI.build](#URI.build) が<br />参照するプロパティ |
-|--------------|-------------|-------------------------|
-| URLObject.href     | 引数でわたされた url です |  |
-| URLObject.protocol | スキーム文字列です。相対パスを指定した場合は、空文字列になります | ◯ |
-| URLObject.scheme   | URLObject.protocol と同じです | |
-| URLObject.secure   | https://... または wss://... で true になります | |
-| URLObject.host     | Basic認証用の文字列 + ホスト名 + ポート番号です | ◯ |
-| URLObject.auth     | Basic認証用の文字列("user:password") です | |
-| URLObject.hostname | ホスト名です | |
-| URLObject.port     | ポート番号です。file:/// や、相対パスを指定した場合は 0 になります | |
-| URLObject.path     | ディレクトリ + ファイル + QueryString + Hash です |  |
-| URLObject.pathname | ディレクトリ + ファイル です | ◯ |
-| URLObject.dir      | ディレクトリ です。先頭に . または / が付く場合があります | |
-| URLObject.file     | ファイル です | |
-| URLObject.search   | QueryString です。先頭に ? が付きます | ◯ |
-| URLObject.query    | QueryString を URI.parseQuery で分解した結果のオブジェクトです | |
-| URLObject.fragment | Hash です。先頭に # が付きます | ◯ |
-| URLObject.error    | URLが不正な場合に true になります | |
 
 ## URI.build
 
-URI.build(obj:URLObject):URLString は、 [URI.parse](#URI.parse) が生成する URLObject を元に、URL文字列を生成します。
-
-どのプロパティを元に URL を生成するかは、 [URLObject property list](#prop-list)を参照してください。
+URI.build(obj:[URLObject][]):URLString は、 [URI.parse](#uriparse) が生成する URLObject の
+protocol, hostname, port, username, password, pathname, search, fragement の各プロパテイの情報を元に、URL文字列を生成します。
 
 ```js
-URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment");
-{
-    href:        - String:  "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment"
-    protocol:    - String:  "http:"
-    scheme:      - String:  "http:"
-    secure:      - Boolean: false
-    host:        - String:  "user:pass@example.com:8080". [!] has auth information
-    auth:        - String:  "user:pass"
-    hostname:    - String:  "example.com"
-    port:        - Number:  8080
-    path:        - String:  "/dir1/dir2/file.ext?a=b;c=d#fragment"
-    pathname:    - String:  "/dir1/dir2/file.ext"
-    dir:         - String:  "/dir1/dir2/"                 [!] has last slash
-    file:        - String:  "file.ext"
-    search:      - String:  "?a=b;c=d"
-    query:       - URLQueryObject: { a: "b", c: "d" }
-    fragment:    - String:  "#fragment"
-    error:       - Boolean: true is error(invalid URL)
-}
+function URI_build(obj) { // @arg URLObject - { protocol, username, password, hostname, port, pathname, search, fragment }
+                          // @ret URLString - "{protocol}//{username:password@}{hostname}{:port}{pathname}{search}{fragment}"
+                          // @desc build URL
+//{@dev
+    Valid(Valid.type(obj, "Object"), URI_build, "obj");
+//}@dev
 
-URI.build(urlObject); // -> http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment
+    var protocol = obj["protocol"] || "";
+    var username = obj["username"] || "";
+    var password = obj["password"] || "";
+    var hostname = obj["hostname"] || "";
+    var port     = obj["port"]     || "";
+    var slash    = "";
+    var auth     = "";
+
+    // --- normalize ---
+    if (protocol) {
+        slash = "//";
+        if (!hostname) {
+            slash += "/"; // "file://localhost/file" <-> "file:///file"
+        }
+    }
+    if (username && password) {
+        auth = username + ":" + password + "@";
+    }
+    // port number normalize. "http://example.com:80" -> "http://example.com"
+    if (!protocol || PORT_NUMBER[protocol] === port) {
+        port = "";
+    }
+
+    return [
+        protocol, slash, auth, hostname,
+        port ? (":" + port) : port,
+        obj["pathname"] || "/",
+        obj["search"]   || "",
+        obj["fragment"] || ""
+    ].join("");
+}
+```
+
+```js
+var url    = "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment";
+var result = URI.build(URI.parse(url));
+
+console.log(url === result); // -> true;
 ```
 
 ## URI.resolve
@@ -242,10 +264,13 @@ URI.resolve(url:URLString):URLString は、相対 URL から絶対 URL を生成
 Node.js では、[URL.resolve](http://nodejs.org/api/url.html#url_url_resolve_from_to) で代用してください。
 
 ```js
-function URI_resolve(url) { // @arg URLString: relative URL or absolute URL
-                            // @ret URLString: absolute URL
-                            // @help: URI.resolve
-                            // @desc: Convert relative URL to absolute URL.
+function URI_resolve(url) { // @arg URLString - relative URL or absolute URL
+                            // @ret URLString - absolute URL
+                            // @desc Convert relative URL to absolute URL.
+//{@dev
+    Valid(Valid.type(url, "String"), URI_resolve, "url");
+//}@dev
+
     if (URI_isAbsolute(url)) {
         return url;
     }
@@ -270,13 +295,12 @@ URI.normalize(url):URLString は、ある程度の url の表記のブレを吸�
 - ダブルスラッシュやトリプルスラッシュはシングルスラッシュ(/) に変換します
 
 ```js
-function URI_normalize(url) { // @arg URLString:
-                              // @ret URLString:
-                              // @help: URI.normalize
-                              // @desc: Path normalize.
-//{@assert
-    _if(!Valid.type(url, "String"), "URI.normalize(url)");
-//}@assert
+function URI_normalize(url) { // @arg URLString
+                              // @ret URLString
+                              // @desc Path normalize.
+//{@dev
+    Valid(Valid.type(url, "String"), URI_normalize, "url");
+//}@dev
 
     var obj = URI_parse(url);
     var normalizedPath = obj["dir"].split("/").reduce(function(result, path) {
@@ -292,9 +316,8 @@ function URI_normalize(url) { // @arg URLString:
         }, []).join("/");
 
     // tidy slash "///" -> "/"
-    var result = (normalizedPath + "/").replace(/\/+/g, "/") + obj["file"];
+    obj["pathname"] = (normalizedPath + "/").replace(/\/+/g, "/") + obj["file"];
 
-    obj["pathname"] = result;
     return URI_build(obj);
 }
 ```
@@ -312,12 +335,17 @@ URI.isAbsolute(url):Boolean は、url がスキーム文字列から始まる �
 URLとして不正な場合は false になることがあります。
 
 ```js
-function URI_isAbsolute(url) { // @arg URLString:
-                               // @ret Boolean: true is absolute url
-                               // @help: URI.isAbsolute
-                               // @desc: URL is absolute.
-    return /^(https?|wss?):/.test(url) ? REGEXP_URL.test(url)
-                                       : REGEXP_FILE.test(url);
+function URI_isAbsolute(url) { // @arg URLString
+                               // @ret Boolean - true is absolute url
+                               // @desc URL is absolute.
+//{@dev
+    Valid(Valid.type(url, "String"), URI_isAbsolute, "url");
+//}@dev
+
+    var protocols = /^(https?|wss?):/;
+
+    return protocols.test(url) ? REGEXP_URL.test(url)
+                               : REGEXP_FILE.test(url);
 }
 ```
 
@@ -326,10 +354,13 @@ URI.isRelative(url):Boolean は、url がスキーム文字列を持たない �
 パスが不正な場合は false になることがあります。
 
 ```js
-function URI_isRelative(url) { // @arg URLString:
-                               // @ret Boolean: true is relative url
-                               // @help: URI.isRelative
-                               // @desc: URL is relative.
+function URI_isRelative(url) { // @arg URLString
+                               // @ret Boolean - true is relative url
+                               // @desc URL is relative.
+//{@dev
+    Valid(Valid.type(url, "String"), URI_isRelative, "url");
+//}@dev
+
     return REGEXP_URL.test("http://a.a/" + url.replace(/^\/+/, ""));
 }
 ```
@@ -339,11 +370,15 @@ function URI_isRelative(url) { // @arg URLString:
 URI.buildQuery(queryObject:URLQueryObject, joint:String = "&"):URLQueryString は、queryObject を joint で結合した QueryString を返します。
 
 ```js
-function URI_buildQuery(queryObject, // @arg URLQueryObject: { key1: "a", key2: "b", key3: [0, 1] }
-                        joint) {     // @arg String(= "&"): joint string "&" or "&amp;" or ";"
-                                     // @ret URLQueryString: "key1=a&key2=b&key3=0&key3=1"
-                                     // @help: URI.buileQuery
-                                     // @desc: build query string
+function URI_buildQuery(queryObject, // @arg URLQueryObject - { key1: "a", key2: "b", key3: [0, 1] }
+                        joint) {     // @arg String = "&"   - joint string "&" or "&amp;" or ";"
+                                     // @ret URLQueryString - "key1=a&key2=b&key3=0&key3=1"
+                                     // @desc build query string
+//{@dev
+    Valid(Valid.type(queryObject, "URLQueryObject"), URI_buildQuery, "queryObject");
+    Valid(Valid.type(joint, "String|omit"),          URI_buildQuery, "joint");
+//}@dev
+
     joint = joint || "&";
 
     var rv = [];
@@ -365,25 +400,18 @@ function URI_buildQuery(queryObject, // @arg URLQueryObject: { key1: "a", key2: 
 }
 ```
 
-```js
-var queryObject = URI.parse("http://example.com/dir/file.exe?key=value&key=value2#hash").query;
-
-console.log(JSON.stringify(queryObject)); // { "key": ["value", "value2"] } 
-
-URI.buildQuery(queryObject) // "key=value&key=value2"
-```
-
-
 
 ## URI.parseQuery
 
-URI.parseQuery(queryString:URLString/URLQueryString):URLQueryObject は、URL または QueryString を受け取り、QueryString 部分を分解した URLQueryObject を返します。 
+URI.parseQuery(queryString:URLString|URLQueryString):URLQueryObject は、URLString または QueryString を受け取り、QueryString 部分を分解した URLQueryObject を返します。 
 
 ```js
-function URI_parseQuery(queryString) { // @arg URLString/URLQueryString: "key1=a;key2=b;key3=0;key3=1"
-                                       // @ret URLQueryObject: { key1: "a", key2: "b", key3: ["0", "1"] }
-                                       // @help: URI.parseQuery
-                                       // @desc: parse query string
+function URI_parseQuery(queryString) { // @arg URLString|URLQueryString - "key1=a;key2=b;key3=0;key3=1"
+                                       // @ret URLQueryObject           - { key1: "a", key2: "b", key3: ["0", "1"] }
+                                       // @desc parse query string
+//{@dev
+    Valid(Valid.type(queryString, "URLString|URLQueryString"), URI_parseQuery, "queryString");
+//}@dev
 
     function _parseQuery(_, key, value) {
         var encodedKey   = URI["encode"](key),
@@ -414,23 +442,32 @@ function URI_parseQuery(queryString) { // @arg URLString/URLQueryString: "key1=a
 }
 ```
 
+QueryString に同一のキーが存在する場合は、`{ key: [value, ...] }` の配列にまとめます。
+以下の例では、`key=value` と `key=value2` は `{ "key": ["value", "value2"] }` になります。
+
 ```js
-var queryObject = URI.parseQuery("http://example.com/dir/file.exe?key=value&key=value2#hash");
+var queryObject = URI.parseQuery(URI.parse("http://example.com/dir/file.exe?key=value&key=value2#hash").search);
 
 console.log(JSON.stringify(queryObject)); // { "key": ["value", "value2"] } 
+
+URI.buildQuery(queryObject) // "key=value&key=value2"
 ```
 
 
 ## URI.encode
-URI.encode(source:String):String は encodeURIComponent 互換実装です。  
-encodeURIComponent が利用できない環境向けに機能を提供します。
+URI.encode(source:String):String は encodeURIComponent の polyfill です。
+
+あらゆる環境で encodeURIComponent を利用するためのものです。
 
 
 ```js
-function URI_encode(source) { // @arg String:
-                              // @ret String: percent encoded string
-                              // @help: URI.encode
-                              // @desc: encodeURIComponent impl
+function URI_encode(source) { // @arg String
+                              // @ret String - percent encoded string
+                              // @desc encodeURIComponent impl
+//{@dev
+    Valid(Valid.type(source, "String"), URI_encode, "source");
+//}@dev
+
     function _hex(num) {
         return (num < 16) ? "0" + num.toString(16)  // 0x00 ~ 0x0f
                           :       num.toString(16); // 0x10 ~ 0xff
@@ -474,16 +511,20 @@ function URI_encode(source) { // @arg String:
 
 
 ## URI.decode
-URI.decode(source:String):String は decodeURIComponent 互換実装です。  
-decodeURIComponent が利用できない環境向けに機能を提供します。
+URI.decode(source:String):String は decodeURIComponent の polyfill です。
+
+あらゆる環境で decodeURIComponent を利用するためのものです。
 
 
 ```js
-function URI_decode(source) { // @arg String: percent encoded string.
-                              // @ret String: decode string.
-                              // @throws: Error("invalid URI.decode")
-                              // @help: URI.decode
-                              // @desc: decodeURIComponent impl.
+function URI_decode(source) { // @arg String - percent encoded string.
+                              // @ret String - decode string.
+                              // @throws Error("invalid URI.decode")
+                              // @desc decodeURIComponent impl.
+//{@dev
+    Valid(Valid.type(source, "String"), URI_decode, "source");
+//}@dev
+
     return source.replace(/(%[\da-f][\da-f])+/g, function(match) {
         var rv = [];
         var ary = match.split("%").slice(1), i = 0, iz = ary.length;
@@ -513,3 +554,6 @@ function URI_decode(source) { // @arg String: percent encoded string.
     });
 }
 ```
+
+[URLObject]: #urlobject
+
