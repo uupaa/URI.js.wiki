@@ -15,23 +15,47 @@ URLObject は、 URI(), URI.pase() が返す URLString を分解した結果を�
 
 
 ```js
-var url = "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment");
-var urlObject = URI.pase(url);
+var url = "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment";
+var urlObject = URI.parse(url);
+
+console.log(JSON.stringify(urlObject, null, 2));
+
+{
+  "href": "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#fragment",
+  "protocol": "http:",
+  "secure": false,
+  "auth": "user:pass",
+  "hostname": "example.com",
+  "port": "8080",
+  "path": "/dir1/dir2/file.ext?a=b;c=d#fragment",
+  "pathname": "/dir1/dir2/file.ext",
+  "search": "?a=b;c=d",
+  "fragment": "#fragment",
+  "scheme": "http:",
+  "origin": "http://example.com:8080",
+  "host": "example.com:8080",
+  "username": "user",
+  "password": "pass",
+  "dir": "/dir1/dir2",
+  "file": "file.ext",
+  "hash": "#fragment",
+  "error": false
+}
 ```
 
-上記のコードの実行結果です。
+URLObject に格納されている情報をまとめると、このようになります。
 
-| urlObject property | value | note        |
+| key | value | note        |
 |---------------|-----------------------|-------------|
-| href          | "http://user:pass@exa...#fragment" | 引数で与えた URL です |
-| protocol      | "http:" | プロトコルです。<br /> "http:", "https:", "ws:", "wss:" または 空文字列になります |
-| scheme        | "http:" | protocol と同じです |
+| href          | "http://user(...略...)#fragment" | 引数で与えた URL のコピーです |
+| protocol      | "http:" | プロトコルです。<br /> `"http:", "https:", "ws:", "wss:"` または 空文字列になります |
+| scheme        | "http:" | protocol の別名です |
 | origin        | "http://example.com:8080" | プロトコル + ホスト名 + ポート番号です |
 | host          | "example.com:8080" | ホスト名 + ポート番号です |
 | hostname      | "example.com" | ホスト名です |
 | port          | "8080" | ポート番号です。<br />ポート番号が不明な場合は空になります |
 | secure        | false  | https か wss で true になります |
-| auth          | "user:pass" | Basic認証用の文字列("username:password") です |
+| auth          | "user:pass" | username + ":" + password です |
 | username      | "user" | Basic認証用のユーザ名です |
 | password      | "pass" | Basic認証用のパスワードです |
 | path          | "/dir1/dir2/file.ext?a=b;c=d#fragment" | pathname + search + fragment です |
@@ -40,7 +64,7 @@ var urlObject = URI.pase(url);
 | file          | "file.ext" | ファイル情報です |
 | search        | "?a=b;c=d" | QueryString です |
 | fragment      | "#fragment" | fragment 情報です。先頭に # が付きます |
-| hash          | "#fragment" | fragment と一緒です |
+| hash          | "#fragment" | fragment の別名 |
 | error         | false  | URLが不正な場合に true になります |
 
 
@@ -556,4 +580,3 @@ function URI_decode(source) { // @arg String - percent encoded string.
 ```
 
 [URLObject]: #urlobject
-
