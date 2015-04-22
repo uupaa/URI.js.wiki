@@ -83,7 +83,7 @@ result = {
 
 ## URI.js
 
-URI.js の URI.parse を使うと、環境の違いを意識する必要はなくなります。  
+URI.js の URI.parse の結果を利用する場合は、環境の違いを意識する必要はなくなります。  
 [URLObject](./URLObject) も参照してください。
 
 ```js
