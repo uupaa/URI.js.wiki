@@ -1,4 +1,4 @@
-URLObject は、 [URI.parse](#uriparse) が返す URLString を分解した結果を格納した Object です。
+URLObject は、 [URI.parse](./URI#uriparse) が返す URLString を分解した結果を格納した Object です。
 
 
 ```js
@@ -30,7 +30,7 @@ console.log(JSON.stringify(urlObject, null, 2));
 }
 ```
 
-URLObject に格納されている情報をまとめると、このようになります。
+上記の、URLObject に格納されている情報を整理するとこのようになります。
 
 | key | value | note        |
 |---------------|-----------------------|-------------|
