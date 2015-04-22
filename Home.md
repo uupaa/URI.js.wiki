@@ -112,7 +112,7 @@ urlObject = {
 
 ## まとめ
 
-各APIの違いをまとめるとこのようになります。
+各APIが返す Object の properties をまとめるとこのようになります。
 
 | property  | location.href | window.URL    | url module    | URI.parse     |
 |-----------|---------------|---------------|---------------|---------------|
