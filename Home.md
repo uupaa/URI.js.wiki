@@ -114,7 +114,7 @@ urlObject = {
 
 各APIが返す Object の properties をまとめるとこのようになります。
 
-| property  | location.href | window.URL    | url module    | URI.parse     |
+| property  | location.href | window.URL    | url.parse     | URI.parse     |
 |-----------|---------------|---------------|---------------|---------------|
 | href      | YES           | YES           | YES           | YES           |
 | protocol  | YES           | YES           | YES           | YES           |
