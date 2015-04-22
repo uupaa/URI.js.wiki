@@ -9,9 +9,9 @@ URI.js は各環境毎に存在するAPIの違いを吸収し、全ての環境�
 
 各環境に存在するネイティブAPIと、URI.jsの違いを見てみましょう。
 
-## location.href
+## window.location
 
-ブラウザに古くから存在する location.href に URL を代入すると URL を分解することができます。  
+ブラウザに古くから存在する window.location.href に URL を代入すると URL を分解することができます。  
 ただし、そのままでは現在のページのURLが変化してしまうため扱いに難があります。
 
 ```js
@@ -114,7 +114,7 @@ urlObject = {
 
 各APIが返す Object の properties をまとめるとこのようになります。
 
-| property  | location.href | window.URL    | url.parse     | URI.parse     |
+| property  | window.location | window.URL    | url.parse     | URI.parse     |
 |-----------|---------------|---------------|---------------|---------------|
 | href      | YES           | YES           | YES           | YES           |
 | protocol  | YES           | YES           | YES           | YES           |
