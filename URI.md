@@ -27,7 +27,7 @@ URI(url:URLString):URLObject は、 [URI.parse](#uriparse)(url) の結果を返�
 ## URI.parse
 URI.parse(url:URLString):URLObject は、url を分解し、url の各要素を格納した URLObject を返します。
 
-URLString には、`http://...` から始まる絶対パスや、先頭にスキームを含まない相対パス、`file://...` から始まるローカルパスも指定できます。
+URLString には、`http://...` から始まる絶対パスや、先頭が http や ws から始まらない相対パスを指定できます。また `file://...` から始まるローカルパスも指定できます。
 
 ```js
 console.log( JSON.stringify( URI.parse("http://example.com/dir/file.ext?query=value#hash"), null, 2) );
@@ -243,11 +243,11 @@ function parseURL(url) { // @arg URLString|BlobURLString
 ```
 
 ## URI.isAbsolute
-URI.isAbsolute(url:URLString):Boolean は、url がスキーム文字列から始まる 絶対 URL なら true を返します。  
+URI.isAbsolute(url:URLString):Boolean は、url が https や ws などのスキーム文字列から始まる 絶対 URL なら true を返します。  
 URL として不正なフォーマットや BlobURL は false になります。
 
 ## URI.isRelative
-URI.isRelative(url:URLString):Boolean は、url がスキーム文字列を持たない 相対パス(相対URL) なら true を返します。  
+URI.isRelative(url:URLString):Boolean は、url が https や ws などのスキーム文字列を持たない 相対パス(相対URL) なら true を返します。  
 パスが不正な場合は false になります。
 
 ## URI.buildQuery
