@@ -121,7 +121,8 @@ console.log( JSON.stringify( URI.parse("a.out"), null, 2) );
 ## URI.isValid
 
 URI.isValid(url:URLString|URLStringArray, canonical:Boolean = false):Boolean は、url が valid なら true を返します。
-
+ 
+url が BlobURL の場合は false を返します。
 
 ## URI.build
 
@@ -206,10 +207,12 @@ URI.resolve("../a/index.html"); // http://example.com/b/index.html で実行す�
 ```
 
 ## URI.normalize
-URI.normalize(url):URLString は、ある程度の url の表記のブレを吸収し、正規化した形の URL を返します。
+URI.normalize(url:String):URLString は、ある程度の url の表記のブレを吸収し、正規化した形の URL を返します。
 
 - トリプルドット(...) は無視します
 - ダブルスラッシュやトリプルスラッシュはシングルスラッシュ(/) に変換します
+- url に URL として不正なフォーマットや、URI.normalize が理解できないフォーマットを指定した場合は、url をそのまま返します。
+    - BlobURL を指定した場合もそのまま返します。
 
 ```js
 URI.normalize("dir/dir2///.//.../a.file") -> "dir/dir2/a.file"
@@ -221,19 +224,31 @@ URI.normalize("http://example.com/././//./.../a.file") -> "http://example.com/a.
 
 ## URI.isBlob
 
-URI.isBlob(url:BlobURLString):Boolean は、url が [BlobURL](https://w3c.github.io/FileAPI/#DefinitionOfScheme) の場合に true を返します。
+URI.isBlob(url:BlobURLString):Boolean は、url が [BlobURL](https://w3c.github.io/FileAPI/#DefinitionOfScheme) の場合に true を返します。 
 
 ```js
 URI.isBlob("blob:https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello"); // -> true
 ```
 
+BlobURL は特殊な形式の URL です。URLを扱う URI.parse や URI.isAbsolute といった関数はそのままでは BlobURL を不正な URL と見なすため、先頭5byte(blob:)を削除してから処理する必要があるでしょう。
+
+```js
+function parseURL(url) { // @arg URLString|BlobURLString
+                         // @ret URLObject
+    if (URI.isBlob(url)) {
+        url = url.slice(5); // trim "blob/"
+    }
+    return URI.parse(url);
+}
+```
+
 ## URI.isAbsolute
 URI.isAbsolute(url:URLString):Boolean は、url がスキーム文字列から始まる 絶対 URL なら true を返します。  
-URLとして不正な場合は false になることがあります。
+URL として不正なフォーマットや BlobURL は false になります。
 
 ## URI.isRelative
 URI.isRelative(url:URLString):Boolean は、url がスキーム文字列を持たない 相対パス(相対URL) なら true を返します。  
-パスが不正な場合は false になることがあります。
+パスが不正な場合は false になります。
 
 ## URI.buildQuery
 
