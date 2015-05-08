@@ -12,6 +12,7 @@ URI["build"]      = URI_build;        // URI.build(obj:URLObject):URLString
 URI["match"]      = URI_match;        // URI.match(pattern:URLString|PatternURLString, target:URLString):Boolean
 URI["resolve"]    = URI_resolve;      // URI.resolve(url:URLString, basePath:URLString = ""):URLString
 URI["normalize"]  = URI_normalize;    // URI.normalize(url:URLString):URLString
+URI["isBlob"]     = URI_isBlob;       // URI.isBlob(url:URLString|BlobURLString):Boolean
 URI["isAbsolute"] = URI_isAbsolute;   // URI.isAbsolute(url:URLString):Boolean
 URI["isRelative"] = URI_isRelative;   // URI.isRelative(url:URLString):Boolean
 URI["buildQuery"] = URI_buildQuery;   // URI.buildQuery(url:URLQueryObject, joint:String = "&"):URLQueryString
@@ -218,12 +219,20 @@ URI.normalize("http://example.com/../../../../a.file") -> "http://example.com/a.
 URI.normalize("http://example.com/././//./.../a.file") -> "http://example.com/a.file"
 ```
 
+## URI.isBlob
+
+URI.isBlob(url:BlobURLString):Boolean は、url が [BlobURL](https://w3c.github.io/FileAPI/#DefinitionOfScheme) の場合に true を返します。
+
+```js
+URI.isBlob("blob:https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello"); // -> true
+```
+
 ## URI.isAbsolute
-URI.isAbsolute(url):Boolean は、url がスキーム文字列から始まる 絶対 URL なら true を返します。  
+URI.isAbsolute(url:URLString):Boolean は、url がスキーム文字列から始まる 絶対 URL なら true を返します。  
 URLとして不正な場合は false になることがあります。
 
 ## URI.isRelative
-URI.isRelative(url):Boolean は、url がスキーム文字列を持たない 相対パス(相対URL) なら true を返します。  
+URI.isRelative(url:URLString):Boolean は、url がスキーム文字列を持たない 相対パス(相対URL) なら true を返します。  
 パスが不正な場合は false になることがあります。
 
 ## URI.buildQuery
@@ -260,4 +269,3 @@ encodeURIComponent が利用できない環境用です。
 URI.decode(source:String):String は decodeURIComponent の polyfill です。
 
 decodeURIComponent が利用できない環境用です。
-
