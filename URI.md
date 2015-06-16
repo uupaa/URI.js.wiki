@@ -1,4 +1,4 @@
-## API
+## API 
 
 ```js
 function URI(url) { // @ret URLString
