@@ -1,5 +1,7 @@
 URI.js は、URLとパスに関する機能を提供します。
 
+-----
+
 URI.js の提供する機能自体は、それほど珍しいものではありません。  
 よく知られているものとしては、ブラウザの window.location や window.URL, Node.js の [url module](https://nodejs.org/api/url.html) などがあります。
 
@@ -87,7 +89,7 @@ URI.js の URI.parse の結果を利用する場合は、環境の違いを意�
 [URLObject](./URLObject) も参照してください。
 
 ```js
-var urlObject = URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash");
+var urlObject = WebModule.URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash");
 urlObject = {
     href:       "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash",
     protocol:   "http:",
