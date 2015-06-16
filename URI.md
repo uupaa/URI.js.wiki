@@ -32,7 +32,7 @@ URI.parse(url:URLString):URLObject は、url を分解し、url の各要素を�
 URLString には、`http://...` から始まる絶対パスや、先頭が http や ws から始まらない相対パスを指定できます。また `file://...` から始まるローカルパスも指定できます。
 
 ```js
-console.log( JSON.stringify( WebModule.URI.parse("http://example.com/dir/file.ext?query=value#hash"), null, 2) );
+console.log( JSON.stringify( URI.parse("http://example.com/dir/file.ext?query=value#hash"), null, 2) );
 {
   "href":       "http://example.com/dir/file.ext?query=value#hash",
   "protocol":   "http:",
@@ -54,7 +54,7 @@ console.log( JSON.stringify( WebModule.URI.parse("http://example.com/dir/file.ex
 ```
 
 ```js
-console.log( JSON.stringify( WebModule.URI.parse("./dir/file.ext?a=b#hash"), null, 2) );
+console.log( JSON.stringify( URI.parse("./dir/file.ext?a=b#hash"), null, 2) );
 {
   "href":       "./dir/file.ext?a=b#hash",
   "protocol":   "",
@@ -76,8 +76,8 @@ console.log( JSON.stringify( WebModule.URI.parse("./dir/file.ext?a=b#hash"), nul
 ```
 
 ```js
-console.log( JSON.stringify( WebModule.URI.parse("file:///dir/file.ext?a=b#hash"), null, 2) ); // equality
-console.log( JSON.stringify( WebModule.URI.parse("file://localhost/dir/file.ext?a=b#hash"), null, 2) );
+console.log( JSON.stringify( URI.parse("file:///dir/file.ext?a=b#hash"), null, 2) ); // equality
+console.log( JSON.stringify( URI.parse("file://localhost/dir/file.ext?a=b#hash"), null, 2) );
 {
   "href":       "file:///dir/file.ext?a=b#hash" or "file://localhost/dir/file.ext?a=b#hash",
   "protocol":   "file:",
@@ -99,7 +99,7 @@ console.log( JSON.stringify( WebModule.URI.parse("file://localhost/dir/file.ext?
 ```
 
 ```js
-console.log( JSON.stringify( WebModule.URI.parse("a.out"), null, 2) );
+console.log( JSON.stringify( URI.parse("a.out"), null, 2) );
 {
   "href":       "a.out",
   "protocol":   "",
@@ -133,7 +133,7 @@ protocol, username, password, hostname, port, pathname, search, hash の各プ�
 
 ```js
 var url    = "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash";
-var result = WebModule.URI.build(WebModule.URI.parse(url));
+var result = URI.build(URI.parse(url));
 
 console.log(url === result); // -> true;
 ```
@@ -152,13 +152,13 @@ pattern の一部にはワイルドカード(`*`, `**`)を埋め込むことが�
 ```js
 
 // ワイルドカードを使わない比較
-WebModule.URI.match("http://example.com/dir1/a.png",
-                    "http://example.com/dir1/a.png"); // -> true
+URI.match("http://example.com/dir1/a.png",
+          "http://example.com/dir1/a.png"); // -> true
 
 
 // dir2以下のpngファイルにマッチする
-WebModule.URI.match("http://example.com/dir2/*.png",
-                    "http://example.com/dir2/a.png"); // -> true
+URI.match("http://example.com/dir2/*.png",
+          "http://example.com/dir2/a.png"); // -> true
 
 
 // 全ての png ファイルにマッチする
@@ -167,27 +167,27 @@ URI.match("http://example.com/**/*.png",
 
 
 // dir3 以下の全てのファイルにマッチする
-WebModule.URI.match("http://example.com/dir3/**/*",
-                    "http://example.com/dir3/a/b/c/d"); // -> true
-WebModule.URI.match("http://example.com/dir3/**/*",
-                    "http://example.com/dir3/a/b/c/d.png"); // -> true
+URI.match("http://example.com/dir3/**/*",
+          "http://example.com/dir3/a/b/c/d"); // -> true
+URI.match("http://example.com/dir3/**/*",
+          "http://example.com/dir3/a/b/c/d.png"); // -> true
 
 
 // 全てのディレクトリ、全てのファイルにマッチする
-WebModule.URI.match("http://example.com/**",
-                    "http://example.com/dir3/a1/b1/c1/d1.png") // -> true
+URI.match("http://example.com/**",
+          "http://example.com/dir3/a1/b1/c1/d1.png") // -> true
 
 
 // dir で始まり b1 ディレクトリを含む全てのファイルにマッチする
-WebModule.URI.match("http://example.com/dir*/**/b1/**/*",
-                    "http://example.com/dir3/a1/b1/c1/d1.png"); // -> true
-WebModule.URI.match("http://example.com/dir*/**/b1/**/*",
-                    "http://example.com/dir3/a1/xx/b1/zz/c1/d1.png") // -> true
+URI.match("http://example.com/dir*/**/b1/**/*",
+          "http://example.com/dir3/a1/b1/c1/d1.png"); // -> true
+URI.match("http://example.com/dir*/**/b1/**/*",
+          "http://example.com/dir3/a1/xx/b1/zz/c1/d1.png") // -> true
 
 // スキームを持たない相対パスの比較もできます
-WebModule.URI.match("/**", "/dir3/a1/b1/c1/d1.png"); // -> true
-WebModule.URI.match("**/*.png", "dir3/a1/b1/c1/d1.png"); // -> true
-WebModule.URI.match("**/*.gif", "dir3/a1/b1/c1/d1.png"); // -> false
+URI.match("/**", "/dir3/a1/b1/c1/d1.png"); // -> true
+URI.match("**/*.png", "dir3/a1/b1/c1/d1.png"); // -> true
+URI.match("**/*.gif", "dir3/a1/b1/c1/d1.png"); // -> false
 ```
 
 
@@ -204,8 +204,8 @@ url が相対パスの場合は以下の3通りの結果になります
 3. それ以外の場合は url をそのまま返します。
 
 ```js
-WebModule.URI.resolve("../a/index.html"); // http://example.com/b/index.html で実行すると、
-                                          // http://example.com/a/index.html が返ります。
+URI.resolve("../a/index.html"); // http://example.com/b/index.html で実行すると、
+                                // http://example.com/a/index.html が返ります。
 ```
 
 ## URI.normalize
@@ -217,11 +217,11 @@ URI.normalize(url:String):URLString は、ある程度の url の表記のブレ
     - BlobURL を指定した場合もそのまま返します。
 
 ```js
-WebModule.URI.normalize("dir/dir2///.//.../a.file") -> "dir/dir2/a.file"
-WebModule.URI.normalize("dir/.../a.file") -> "dir/a.file"
-WebModule.URI.normalize("../../../../a.file") -> "/a.file"
-WebModule.URI.normalize("http://example.com/../../../../a.file") -> "http://example.com/a.file"
-WebModule.URI.normalize("http://example.com/././//./.../a.file") -> "http://example.com/a.file"
+URI.normalize("dir/dir2///.//.../a.file") -> "dir/dir2/a.file"
+URI.normalize("dir/.../a.file") -> "dir/a.file"
+URI.normalize("../../../../a.file") -> "/a.file"
+URI.normalize("http://example.com/../../../../a.file") -> "http://example.com/a.file"
+URI.normalize("http://example.com/././//./.../a.file") -> "http://example.com/a.file"
 ```
 
 ## URI.isBlob
@@ -229,7 +229,7 @@ WebModule.URI.normalize("http://example.com/././//./.../a.file") -> "http://exam
 URI.isBlob(url:BlobURLString):Boolean は、url が [BlobURL](https://w3c.github.io/FileAPI/#DefinitionOfScheme) の場合に true を返します。 
 
 ```js
-WebModule.URI.isBlob("blob:https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello"); // -> true
+URI.isBlob("blob:https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello"); // -> true
 ```
 
 BlobURL は特殊な形式の URL です。URLを扱う URI.parse や URI.isAbsolute といった関数はそのままでは BlobURL を不正な URL と見なすため、先頭5byte(blob:)を削除してから処理する必要があるでしょう。
@@ -264,11 +264,11 @@ QueryString に同一のキーが存在する場合は、`{ key: [value, ...] }`
 以下の例では、`key=value` と `key=value2` は `{ "key": ["value", "value2"] }` になります。
 
 ```js
-var queryObject = WebModule.URI.parseQuery(WebModule.URI.parse("http://example.com/dir/file.exe?key=value&key=value2#hash").search);
+var queryObject = URI.parseQuery(URI.parse("http://example.com/dir/file.exe?key=value&key=value2#hash").search);
 
 console.log(JSON.stringify(queryObject)); // { "key": ["value", "value2"] } 
 
-WebModule.URI.buildQuery(queryObject) // "key=value&key=value2"
+URI.buildQuery(queryObject) // "key=value&key=value2"
 ```
 
 ## URI.addCacheBustingKeyword
