@@ -1,5 +1,7 @@
 ## API 
 
+URI は WebModule 名前空間に存在します。実際に利用する際は、window.WebModule.URI とすることで API にアクセスできます。
+
 ```js
 function URI(url) { // @ret URLString
                     // @ret URLObject - URI.parse(urlString) result
