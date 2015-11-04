@@ -1,4 +1,4 @@
-[Home](./Home)
+[Spec](./Home)
 
-- [API](./URI)
+- [API Spec](./URI)
 - [URLObject](./URLObject)
