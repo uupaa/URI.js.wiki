@@ -14,7 +14,7 @@ URI.js は各環境毎に存在するAPIの違いを吸収し、全ての環境�
 ## window.location
 
 ブラウザに古くから存在する window.location.href に URL を代入すると URL を分解することができます。  
-ただし、そのままでは現在のページのURLが変化してしまうため扱いに難があります。
+hidden 状態の iframe などを媒介に利用可能なのですが、これだけのためにわざわざ iframe を作成するのも面倒です。
 
 ```js
 location.href = "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash";
