@@ -19,6 +19,7 @@ URI["isValid"]    = URI_isValid;      // URI.isValid(url:URLString|URLStringArra
 URI["parse"]      = URI_parse;        // URI.parse(url:URLString):URLObject
 URI["build"]      = URI_build;        // URI.build(obj:URLObject):URLString
 URI["match"]      = URI_match;        // URI.match(pattern:URLString|PatternURLString, target:URLString):Boolean
+URI["getDir"]     = URI_getDir;       // URI.getDir(url:URLString|URLObject):URLString
 URI["resolve"]    = URI_resolve;      // URI.resolve(url:URLString, basePath:URLString = ""):URLString
 URI["normalize"]  = URI_normalize;    // URI.normalize(url:URLString):URLString
 URI["isBlob"]     = URI_isBlob;       // URI.isBlob(url:URLString|BlobURLString):Boolean
@@ -197,6 +198,18 @@ URI.match("**/*.png", "dir3/a1/b1/c1/d1.png"); // -> true
 URI.match("**/*.gif", "dir3/a1/b1/c1/d1.png"); // -> false
 ```
 
+## URI.getDir
+
+URI.getDir(**url**:URLString|URLObject):URLString は、pathname 部分からファイルパスを除去した pathname を返します。
+
+**url** は絶対パスでも相対パスでも受け付けます。
+
+
+```js
+var url = "http://example.com/a/b/c.ext"
+
+URI.getDur(url); // -> "/a/b/",  "c.ext" の部分が trim されました
+```
 
 ## URI.resolve
 
