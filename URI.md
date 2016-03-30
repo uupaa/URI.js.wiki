@@ -27,6 +27,27 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 ## URI
 URI(**url**:URLString):URLObject は、 [URI.parse](#uriparse)(url) の結果を返します。
 
+```js
+URI.parse("http://example.com/dir/file.ext?query=value#hash")
+// -> {
+//   "href":       "http://example.com/dir/file.ext?query=value#hash",
+//   "protocol":   "http:",
+//   "hostname":   "example.com",
+//   "port":       "80",
+//   "pathname":   "/dir/file.ext",
+//   "search":     "?query=value",
+//   "hash":       "#hash",
+//   "origin":     "http://example.com:80",
+//   "host":       "example.com:80",
+//   "username":   "",
+//   "password":   "",
+//   "scheme":     "http:",
+//   "path":       "/dir/file.ext?query=value#hash",
+//   "dir":        "/dir",
+//   "file":       "file.ext",
+//   "fragment":   "#hash"
+// }
+```
 
 ## URI.parse
 URI.parse(**url**:URLString):URLObject は、**url** を分解し、**url** の各要素を格納した URLObject を返します。
@@ -313,4 +334,3 @@ encodeURIComponent が利用できない環境用です。
 URI.decode(**source**:String):String は decodeURIComponent の polyfill です。
 
 decodeURIComponent が利用できない環境用です。
-
