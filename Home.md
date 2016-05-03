@@ -14,7 +14,7 @@ URI.js は各環境毎に存在するAPIの違いを吸収し、全ての環境�
 ## window.location
 
 ブラウザに古くから存在する window.location.href に URL を代入すると URL を分解することができます。  
-hidden 状態の iframe などを媒介に利用可能なのですが、これだけのためにわざわざ iframe を作成するのも面倒です。
+hidden 状態の iframe などを媒介にすることで、URLを分解することも可能なのですが、これだけのためにわざわざ iframe を作成するのもかなり面倒なため、この振る舞いはほとんど活用されていません。またCORS問題もあるため、この手法は既に過去の物となっています。
 
 ```js
 location.href = "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash";
@@ -36,7 +36,7 @@ location = {
 ## window.URL
 
 window.URL(url) を使ったURLの分解は新しい機能で、[まだ利用できないブラウザもあります](http://caniuse.com/#search=URL)。
-location.href によるURLパースと同様の結果を得ることができます。
+location.href によるURLの分解と同様の結果を得ることができます。
 
 ```js
 var result = new window.URL("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash");
@@ -57,9 +57,9 @@ result = {
 
 ## Node::url
 
-Node.js の [url モジュール](https://nodejs.org/api/url.html)も URI.js と同様の機能を持っています。
+Node.js の [url モジュール](https://nodejs.org/api/url.html)を使うとURLを分解することができます。
 
-url モジュールの返す結果には origin, username, password プロパティが存在せず、代わりに query, path, auth, slashes プロパティが存在するなど、window.URL の結果とはかなり違いがあります。
+url モジュールの返す結果には origin, username, password プロパティが存在せず、代わりに query, path, auth, slashes プロパティが存在するなど、 window.URL の実行結果とはかなり違いがあります。
 
 ```js
 var result = requre("url").parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash")
@@ -85,13 +85,14 @@ result = {
 
 ## URI.js
 
-URI.js の URI.parse の結果を利用する場合は、環境の違いを意識する必要はなくなります。  
-[URLObject](./URLObject) も参照してください。
+URI.js の URI.parse を利用すると、APIの違いや環境の違いを意識する必要はなくなります。  
+[URLObject](./URLObject) を参照してください。
 
 ```js
-var urlObject = WebModule.URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash");
+var urlObject = URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash");
 urlObject = {
     href:       "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash",
+    prefix:     "",
     protocol:   "http:",
     origin:     "http://example.com:8080",
     host:       "example.com:8080",
@@ -116,26 +117,27 @@ urlObject = {
 
 各APIが返す Object の properties をまとめるとこのようになります。
 
-| property  | window.location | window.URL()    | require("url").parse()     | URI.js<br>URI.parse()     |
+| property  | window.location | window.URL() | require("url").parse() | URI.js<br>URI.parse() |
 |-----------|---------------|---------------|---------------|---------------|
-| href      | YES           | YES           | YES           | YES           |
-| protocol  | YES           | YES           | YES           | YES           |
-| origin    | YES           | YES           |               | YES           |
-| host      | YES           | YES           | YES           | YES           |
-| hostname  | YES           | YES           | YES           | YES           |
-| port:     | YES           | YES           | YES           | YES           |
-| username  | YES           | YES           |               | YES           |
-| password  | YES           | YES           |               | YES           |
-| pathname  | YES           | YES           | YES           | YES           |
-| search    | YES           | YES           | YES           | YES           |
-| hash      | YES           | YES           | YES           | YES           |
-| query     |               |               | YES           | YES           |
-| path      |               |               | YES           | YES           |
-| auth      |               |               | YES           |               |
-| slashes   |               |               | YES           |               |
-| scheme    |               |               |               | YES           |
-| dir       |               |               |               | YES           |
-| file      |               |               |               | YES           |
-| fragment  |               |               |               | YES           |
+| href      | :ok:          | :ok:          | :ok:          | :ok:          |
+| prefix    |               |               |               | :ok:          |
+| protocol  | :ok:          | :ok:          | :ok:          | :ok:          |
+| origin    | :ok:          | :ok:          |               | :ok:          |
+| host      | :ok:          | :ok:          | :ok:          | :ok:          |
+| hostname  | :ok:          | :ok:          | :ok:          | :ok:          |
+| port:     | :ok:          | :ok:          | :ok:          | :ok:          |
+| username  | :ok:          | :ok:          |               | :ok:          |
+| password  | :ok:          | :ok:          |               | :ok:          |
+| pathname  | :ok:          | :ok:          | :ok:          | :ok:          |
+| search    | :ok:          | :ok:          | :ok:          | :ok:          |
+| hash      | :ok:          | :ok:          | :ok:          | :ok:          |
+| query     |               |               | :ok:          | :ok:          |
+| path      |               |               | :ok:          | :ok:          |
+| auth      |               |               | :ok:          |               |
+| slashes   |               |               | :ok:          |               |
+| scheme    |               |               |               | :ok:          |
+| dir       |               |               |               | :ok:          |
+| file      |               |               |               | :ok:          |
+| fragment  |               |               |               | :ok:          |
 
 
