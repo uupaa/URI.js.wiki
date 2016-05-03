@@ -44,7 +44,7 @@ URLObject の各プロパティの意味と実際の値を整理するとこの�
 | pathname      | "/dir1/dir2/file.ext" | パス情報です |
 | search        | "?a=b;c=d"            | QueryString です |
 | hash          | "#fragment"           | hash 情報です。先頭に # が付きます |
-| ============= | ===================== | =================== |
+| <hr> | <hr> | <hr> |
 | scheme        | "http:"               | protocol の alias です |
 | path          | "/dir1/dir2/file.ext?a=b;c=d#fragment" | pathname + search + fragment です |
 | dir           | "/dir1/dir2/"         | ディレクトリパス情報です。<br />先頭はドットやスラッシュで始まる場合があります。<br />パスの末尾は "/" で終わります |
