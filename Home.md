@@ -119,25 +119,23 @@ urlObject = {
 
 | property  | window.location | window.URL() | require("url").parse() | URI.js<br>URI.parse() |
 |-----------|---------------|---------------|---------------|---------------|
-| href      | :ok:          | :ok:          | :ok:          | :ok:          |
-| prefix    |               |               |               | :ok:          |
-| protocol  | :ok:          | :ok:          | :ok:          | :ok:          |
-| origin    | :ok:          | :ok:          |               | :ok:          |
-| host      | :ok:          | :ok:          | :ok:          | :ok:          |
-| hostname  | :ok:          | :ok:          | :ok:          | :ok:          |
-| port:     | :ok:          | :ok:          | :ok:          | :ok:          |
-| username  | :ok:          | :ok:          |               | :ok:          |
-| password  | :ok:          | :ok:          |               | :ok:          |
-| pathname  | :ok:          | :ok:          | :ok:          | :ok:          |
-| search    | :ok:          | :ok:          | :ok:          | :ok:          |
-| hash      | :ok:          | :ok:          | :ok:          | :ok:          |
-| query     |               |               | :ok:          | :ok:          |
-| path      |               |               | :ok:          | :ok:          |
-| auth      |               |               | :ok:          |               |
-| slashes   |               |               | :ok:          |               |
-| scheme    |               |               |               | :ok:          |
-| dir       |               |               |               | :ok:          |
-| file      |               |               |               | :ok:          |
-| fragment  |               |               |               | :ok:          |
-
-
+| href      | :o:           | :o:           | :o:           | :o:          |
+| prefix    |               |               |               | :o:          |
+| protocol  | :o:           | :o:           | :o:           | :o:          |
+| origin    | :o:           | :o:           |               | :o:          |
+| host      | :o:           | :o:           | :o:           | :o:          |
+| hostname  | :o:           | :o:           | :o:           | :o:          |
+| port:     | :o:           | :o:           | :o:           | :o:          |
+| username  | :o:           | :o:           |               | :o:          |
+| password  | :o:           | :o:           |               | :o:          |
+| pathname  | :o:           | :o:           | :o:           | :o:          |
+| search    | :o:           | :o:           | :o:           | :o:          |
+| hash      | :o:           | :o:           | :o:           | :o:          |
+| query     |               |               | :o:           | :o:          |
+| path      |               |               | :o:           | :o:          |
+| auth      |               |               | :o:           |              |
+| slashes   |               |               | :o:           |              |
+| scheme    |               |               |               | :o:          |
+| dir       |               |               |               | :o:          |
+| file      |               |               |               | :o:          |
+| fragment  |               |               |               | :o:          |
