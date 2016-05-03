@@ -22,143 +22,176 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 - [URI.isRelative](#uriisrelative) - 相対 URL なら true を返します
 - [URI.buildQuery](#uribuildquery) - QueryString を合成します
 - [URI.parseQuery](#uriparsequery) - QueryString を分解します
+- [URI.getProtocol](#urigetprotocol) - Protocol を取得します
 - [URI.addCacheBustingKeyword](#uriaddcachebustingkeyword) - URLをユニークにするためのキーワードをQueryStringに追加します
 
 ## URI
 URI(**url**:URLString):URLObject は、 [URI.parse](#uriparse)(url) の結果を返します。
 
-```js
-URI.parse("http://example.com/dir/file.ext?query=value#hash")
-// -> {
-//   "href":       "http://example.com/dir/file.ext?query=value#hash",
-//   "protocol":   "http:",
-//   "hostname":   "example.com",
-//   "port":       "80",
-//   "pathname":   "/dir/file.ext",
-//   "search":     "?query=value",
-//   "hash":       "#hash",
-//   "origin":     "http://example.com:80",
-//   "host":       "example.com:80",
-//   "username":   "",
-//   "password":   "",
-//   "scheme":     "http:",
-//   "path":       "/dir/file.ext?query=value#hash",
-//   "dir":        "/dir",
-//   "file":       "file.ext",
-//   "fragment":   "#hash"
-// }
-```
-
 ## URI.parse
 URI.parse(**url**:URLString):URLObject は、**url** を分解し、**url** の各要素を格納した URLObject を返します。
 
-URLString には、`http://...` から始まる絶対パスや、先頭が http や ws から始まらない相対パスを指定できます。また `file://...` から始まるローカルパスも指定できます。
+URLString には、`http://...` から始まる絶対パスや、Blob URL, 先頭が http や ws から始まらない相対パスを指定できます。また `file://...` から始まるローカルパスも指定できます。
 
 ```js
-console.log( JSON.stringify( URI.parse("http://example.com/dir/file.ext?query=value#hash"), null, 2) );
-{
-  "href":       "http://example.com/dir/file.ext?query=value#hash",
-  "protocol":   "http:",
-  "hostname":   "example.com",
-  "port":       "80",
-  "pathname":   "/dir/file.ext",
-  "search":     "?query=value",
-  "hash":       "#hash",
-  "origin":     "http://example.com:80",
-  "host":       "example.com:80",
-  "username":   "",
-  "password":   "",
-  "scheme":     "http:",
-  "path":       "/dir/file.ext?query=value#hash",
-  "dir":        "/dir",
-  "file":       "file.ext",
-  "fragment":   "#hash"
-}
+URI.parse("http://example.com/dir/file.ext?query=value#hash")
+> {
+>   "href":       "http://example.com/dir/file.ext?query=value#hash",
+>   "prefix":     "",
+>   "protocol":   "http:",
+>   "hostname":   "example.com",
+>   "port":       "80",
+>   "pathname":   "/dir/file.ext",
+>   "search":     "?query=value",
+>   "hash":       "#hash",
+>   "origin":     "http://example.com:80",
+>   "host":       "example.com:80",
+>   "username":   "",
+>   "password":   "",
+>   "scheme":     "http:",
+>   "path":       "/dir/file.ext?query=value#hash",
+>   "dir":        "/dir",
+>   "file":       "file.ext",
+>   "fragment":   "#hash"
+> }
 ```
 
 ```js
-console.log( JSON.stringify( URI.parse("./dir/file.ext?a=b#hash"), null, 2) );
-{
-  "href":       "./dir/file.ext?a=b#hash",
-  "protocol":   "",
-  "hostname":   "",
-  "port":       "",
-  "pathname":   "./dir/file.ext",
-  "search":     "?a=b",
-  "hash":       "#hash",
-  "origin":     "",
-  "host":       "",
-  "username":   "",
-  "password":   "",
-  "scheme":     "",
-  "path":       "./dir/file.ext?a=b#hash",
-  "dir":        "./dir",
-  "file":       "file.ext",
-  "fragment":   "#hash"
-}
+URI.parse("blob:http://example.com/dir/file.ext?query=value#hash")
+> {
+>   "href":       "blob:http://example.com/dir/file.ext?query=value#hash",
+>   "prefix":     "blob:",
+>   "protocol":   "http:",
+>   "hostname":   "example.com",
+>   "port":       "80",
+>   "pathname":   "/dir/file.ext",
+>   "search":     "?query=value",
+>   "hash":       "#hash",
+>   "origin":     "http://example.com:80",
+>   "host":       "example.com:80",
+>   "username":   "",
+>   "password":   "",
+>   "scheme":     "http:",
+>   "path":       "/dir/file.ext?query=value#hash",
+>   "dir":        "/dir",
+>   "file":       "file.ext",
+>   "fragment":   "#hash"
+> }
 ```
 
 ```js
-console.log( JSON.stringify( URI.parse("file:///dir/file.ext?a=b#hash"), null, 2) ); // equality
-console.log( JSON.stringify( URI.parse("file://localhost/dir/file.ext?a=b#hash"), null, 2) );
-{
-  "href":       "file:///dir/file.ext?a=b#hash" or "file://localhost/dir/file.ext?a=b#hash",
-  "protocol":   "file:",
-  "hostname":   "",
-  "port":       "",
-  "pathname":   "/dir/file.ext",
-  "search":     "?a=b",
-  "hash":       "#hash",
-  "origin":     "file://",
-  "host":       "",
-  "username":   "",
-  "password":   "",
-  "scheme":     "file:",
-  "path":       "/dir/file.ext?a=b#hash",
-  "dir":        "/dir",
-  "file":       "file.ext",
-  "fragment":   "#hash"
-}
+URI.parse("./dir/file.ext?a=b#hash")
+> {
+>   "href":       "./dir/file.ext?a=b#hash",
+>   "prefix":     "",
+>   "protocol":   "",
+>   "hostname":   "",
+>   "port":       "",
+>   "pathname":   "./dir/file.ext",
+>   "search":     "?a=b",
+>   "hash":       "#hash",
+>   "origin":     "",
+>   "host":       "",
+>   "username":   "",
+>   "password":   "",
+>   "scheme":     "",
+>   "path":       "./dir/file.ext?a=b#hash",
+>   "dir":        "./dir",
+>   "file":       "file.ext",
+>   "fragment":   "#hash"
+> }
 ```
 
 ```js
-console.log( JSON.stringify( URI.parse("a.out"), null, 2) );
-{
-  "href":       "a.out",
-  "protocol":   "",
-  "hostname":   "",
-  "port":       "",
-  "pathname":   "a.out",
-  "search":     "",
-  "hash":       "",
-  "origin":     "",
-  "host":       "",
-  "username":   "",
-  "password":   "",
-  "scheme":     "",
-  "path":       "a.out",
-  "dir":        "",
-  "file":       "a.out",
-  "fragment":   ""
-}
+URI.parse("file:///dir/file.ext?a=b#hash")
+> {
+>   "href":       "file:///dir/file.ext?a=b#hash",
+>   "prefix":     "",
+>   "protocol":   "file:",
+>   "hostname":   "",
+>   "port":       "",
+>   "pathname":   "/dir/file.ext",
+>   "search":     "?a=b",
+>   "hash":       "#hash",
+>   "origin":     "file://",
+>   "host":       "",
+>   "username":   "",
+>   "password":   "",
+>   "scheme":     "file:",
+>   "path":       "/dir/file.ext?a=b#hash",
+>   "dir":        "/dir",
+>   "file":       "file.ext",
+>   "fragment":   "#hash"
+> }
+```
+
+```js
+URI.parse("file://localhost/dir/file.ext?a=b#hash")
+> {
+>   "href":       "file://localhost/dir/file.ext?a=b#hash",
+>   "prefix":     "",
+>   "protocol":   "file:",
+>   "hostname":   "",
+>   "port":       "",
+>   "pathname":   "/dir/file.ext",
+>   "search":     "?a=b",
+>   "hash":       "#hash",
+>   "origin":     "file://",
+>   "host":       "",
+>   "username":   "",
+>   "password":   "",
+>   "scheme":     "file:",
+>   "path":       "/dir/file.ext?a=b#hash",
+>   "dir":        "/dir",
+>   "file":       "file.ext",
+>   "fragment":   "#hash"
+> }
+```
+
+```js
+URI.parse("a.out")
+> {
+>   "href":       "a.out",
+>   "prefix":     "",
+>   "protocol":   "",
+>   "hostname":   "",
+>   "port":       "",
+>   "pathname":   "a.out",
+>   "search":     "",
+>   "hash":       "",
+>   "origin":     "",
+>   "host":       "",
+>   "username":   "",
+>   "password":   "",
+>   "scheme":     "",
+>   "path":       "a.out",
+>   "dir":        "",
+>   "file":       "a.out",
+>   "fragment":   ""
+> }
 ```
 
 ## URI.isValid
 
 URI.isValid(**url**:URLString|URLStringArray, **canonical**:Boolean = false):Boolean は、**url** が valid なら true を返します。
 
-**url** が BlobURL の場合は false を返します。
+
+```js
+URI.isValid("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash") // -> true
+URI.isValid("blob:http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash") // -> true
+```
 
 ## URI.build
 
 URI.build(**obj**:URLObject):URLString は、 [URI.parse](#wmurlparse) が生成する URLObject の
-protocol, username, password, hostname, port, pathname, search, hash の各プロパテイの情報を元に、URL文字列を生成します。
+prefix, protocol, username, password, hostname, port, pathname, search, hash の各プロパテイの情報を元に、URL文字列を生成します。
 
 ```js
-var url    = "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash";
-var result = URI.build(URI.parse(url));
+URI.build(URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash"))
+> "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash"
 
-console.log(url === result); // -> true;
+URI.build(URI.parse("blob:http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash"))
+> "blob:http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash"
 ```
 
 ## URI.match
@@ -221,9 +254,8 @@ URI.getDir(**url**:URLString|URLObject):URLString は、pathname のディレク
 
 
 ```js
-var url = "http://example.com/a/b/c.ext"
-
-URI.getDir(url); // -> "/a/b/"
+URI.getDir("http://example.com/a/b/c.ext")      // -> "/a/b/"
+URI.getDir("blob:http://example.com/a/b/c.ext") // -> "/a/b/"
 ```
 
 ## URI.getExt
@@ -234,9 +266,8 @@ URI.getExt(**url**:URLString|URLObject):URLString は、pathname の拡張子部
 
 
 ```js
-var url = "http://example.com/a/b/c.ext"
-
-URI.getExt(url); // -> "ext"
+URI.getExt("http://example.com/a/b/c.ext")      // -> "ext"
+URI.getExt("blob:http://example.com/a/b/c.ext") // -> "ext"
 ```
 
 ## URI.resolve
@@ -262,7 +293,6 @@ URI.normalize(**url**:String):URLString は、ある程度の **url** の表記�
 - トリプルドット(...) は無視します
 - ダブルスラッシュやトリプルスラッシュはシングルスラッシュ(/) に変換します
 - **url** に URL として不正なフォーマットや、URI.normalize が理解できないフォーマットを指定した場合は、**url** をそのまま返します。
-    - BlobURL を指定した場合もそのまま返します。
 
 ```js
 URI.normalize("dir/dir2///.//.../a.file") -> "dir/dir2/a.file"
@@ -270,31 +300,28 @@ URI.normalize("dir/.../a.file") -> "dir/a.file"
 URI.normalize("../../../../a.file") -> "/a.file"
 URI.normalize("http://example.com/../../../../a.file") -> "http://example.com/a.file"
 URI.normalize("http://example.com/././//./.../a.file") -> "http://example.com/a.file"
+URI.normalize("blob:http://example.com/././//./.../a.file") -> "blob:http://example.com/a.file"
 ```
 
 ## URI.isBlob
 
-URI.isBlob(**url**:BlobURLString):Boolean は、**url** が [BlobURL](https://w3c.github.io/FileAPI/#DefinitionOfScheme) の場合に true を返します。 
+URI.isBlob(**url**:BlobURLString):Boolean は、**url** が [BlobURL](https://w3c.github.io/FileAPI/#DefinitionOfScheme) の場合に true を返します。
 
 ```js
-URI.isBlob("blob:https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello"); // -> true
-```
-
-BlobURL は特殊な形式の URL です。URLを扱う URI.parse や URI.isAbsolute といった関数はそのままでは BlobURL を不正な URL と見なすため、先頭5byte(blob:)を削除してから処理する必要があるでしょう。
-
-```js
-function parseURL(url) { // @arg URLString|BlobURLString
-                         // @ret URLObject
-    if (URI.isBlob(url)) {
-        url = url.slice(5); // trim "blob/"
-    }
-    return URI.parse(url);
-}
+URI.isBlob("https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello")      // -> false
+URI.isBlob("blob:https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello") // -> true
 ```
 
 ## URI.isAbsolute
-URI.isAbsolute(**url**:URLString):Boolean は、**url** が https や ws などのスキーム文字列から始まる 絶対 URL なら true を返します。  
-URL として不正なフォーマットや BlobURL は false になります。
+URI.isAbsolute(**url**:URLString):Boolean は、**url** が https, ws, blob, file などのスキーム文字列から始まる 絶対 URL なら true を返します。  
+
+```js
+URI.isAbsolute("http://example.com/dir/file.ext?query=value#hash")      // -> true
+URI.isAbsolute("blob:http://example.com/dir/file.ext?query=value#hash") // -> true
+URI.isAbsolute("./dir/file.ext?a=b#hash")                               // -> false
+URI.isAbsolute("file:///dir/file.ext?a=b#hash")                         // -> true
+URI.isAbsolute("file://localhost/dir/file.ext?a=b#hash")                // -> true
+```
 
 ## URI.isRelative
 URI.isRelative(**url**:URLString):Boolean は、**url** が https や ws などのスキーム文字列を持たない 相対パス(相対URL) なら true を返します。  
@@ -317,6 +344,18 @@ var queryObject = URI.parseQuery(URI.parse("http://example.com/dir/file.exe?key=
 console.log(JSON.stringify(queryObject)); // { "key": ["value", "value2"] } 
 
 URI.buildQuery(queryObject) // "key=value&key=value2"
+```
+
+## URI.getProtocol
+
+URI.getProtocol(**url**:URLString):ProtocolString は、**url** から protocol 部分を取り出し返します。
+
+"blob:http://..." といった Blob URL の場合は "http:" を返します。
+
+```js
+URI.getProtocol("https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello"); // -> "https:"
+URI.getProtocol("blob:https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello"); // -> "https:"
+URI.getProtocol("wss://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello"); // -> "wss:"
 ```
 
 ## URI.addCacheBustingKeyword
