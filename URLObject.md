@@ -3,7 +3,7 @@ URLObject は、 [URI()](./URI#uri) や [URI.parse](./URI#uriparse) が返す UR
 
 
 ```js
-var urlObject = WebModule.URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash");
+var urlObject = URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash");
 urlObject = {
     href:       "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash",
     protocol:   "http:",
