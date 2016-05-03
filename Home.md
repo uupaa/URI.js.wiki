@@ -116,7 +116,7 @@ urlObject = {
 
 各APIが返す Object の properties をまとめるとこのようになります。
 
-| property  | window.location | window.URL    | url.parse     | URI.parse     |
+| property  | window.location | window.URL()    | require("url").parse()     | URI.js<br>URI.parse()     |
 |-----------|---------------|---------------|---------------|---------------|
 | href      | YES           | YES           | YES           | YES           |
 | protocol  | YES           | YES           | YES           | YES           |
