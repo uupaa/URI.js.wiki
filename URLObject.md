@@ -6,6 +6,7 @@ URLObject は、 [URI()](./URI#uri) や [URI.parse](./URI#uriparse) が返す UR
 var urlObject = URI.parse("http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash");
 urlObject = {
     href:       "http://user:pass@example.com:8080/dir1/dir2/file.ext?a=b;c=d#hash",
+    prefix:     "",
     protocol:   "http:",
     origin:     "http://example.com:8080",
     host:       "example.com:8080",
@@ -30,6 +31,7 @@ URLObject の各プロパティの意味と実際の値を整理するとこの�
 | property      | value                 |             |
 |---------------|-----------------------|-------------|
 | href          | "http://...#fragment" | 分解前のURLです |
+| prefix        | ""                    | Blob URL の場合に "blob:" が格納されます |
 | protocol      | "http:"               | プロトコルです。<br /> `"http:", "https:", "ws:", "wss:"` または 空文字列になります |
 | origin        | "http://example.com:8080" | プロトコル + ホスト名 + ポート番号です |
 | host          | "example.com:8080"    | ホスト名 + ポート番号です |
