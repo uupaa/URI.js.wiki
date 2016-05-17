@@ -9,7 +9,9 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 
 ## API
 
-URISearchParams は [window.URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams) の polyfill 実装です。 URLSearchParams と同じ API が URLSearchParams を使えない環境や Node.js でも利用可能になります。
+URISearchParams は [window.URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams) の polyfill 実装です。
+
+URLSearchParams と同じ API を URLSearchParams を使えない環境や Node.js でも利用可能になります。
 
 
 ```js
