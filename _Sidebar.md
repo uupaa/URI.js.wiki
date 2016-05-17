@@ -1,4 +1,6 @@
 [Spec](./Home)
 
-- [API Spec](./URI)
-- [URLObject](./URLObject)
+- [URI API](./URI)
+    - [URLObject](./URLObject)
+- [URISearchParams API](./URISearchParams)
+
