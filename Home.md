@@ -139,3 +139,5 @@ urlObject = {
 | dir       |               |               |               | :o:          |
 | file      |               |               |               | :o:          |
 | fragment  |               |               |               | :o:          |
+
+また、 QueryString だけを専門に扱う [URISearchParams](URISearchParams) もあります
