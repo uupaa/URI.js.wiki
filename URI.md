@@ -18,6 +18,7 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 - [URI.resolve](#uriresolve) - 相対 URL から絶対 URL を生成します
 - [URI.normalize](#urinormalize) - URL を正規化します
 - [URI.isBlob](#uriisblob) - BlobURL で true を返します
+- [URI.getBaseDir](#urigetbasedir) - URL を分解し URIObject.origin + URIObject.dir + "/" を返します
 - [URI.isAbsolute](#uriisabsolute) - 絶対 URL なら true を返します
 - [URI.isRelative](#uriisrelative) - 相対 URL なら true を返します
 - [URI.buildQuery](#uribuildquery) - QueryString を合成します
@@ -310,6 +311,16 @@ URI.isBlob(**url**:BlobURLString):Boolean は、**url** が [BlobURL](https://w3
 ```js
 URI.isBlob("https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello")      // -> false
 URI.isBlob("blob:https://example.org/9115d58c-bcda-ff47-86e5-083e9a215304#hello") // -> true
+```
+
+
+## URI.getBaseURL
+
+URI.getBaseURL(**url**:URLString|URLObject):URLString は、 url を分解し URIObject.origin + URIObject.dir + "/" を返します。
+
+```js
+URI.getBaseURL("http://example.com:8080/a/b/c.ext") // -> "http://example.com:8080/a/b/"
+URI.getBaseURL("blob:http://example.com/a/b/c.ext") // -> "blob:http://example.com/a/b/"
 ```
 
 ## URI.isAbsolute
