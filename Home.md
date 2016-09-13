@@ -104,6 +104,7 @@ urlObject = {
     search:     "?a=b;c=d",
     hash:       "#hash",
     // --- extras properties ---
+    params:     new URISearchParams("a=b;c=d"),
     scheme:     "http:",
     path:       "/dir1/dir2/file.ext?a=b;c=d",
     dir:        "/dir1/dir2/",                // [!] has last slash
@@ -130,6 +131,7 @@ urlObject = {
 | password  | :o:           | :o:           |               | :o:          |
 | pathname  | :o:           | :o:           | :o:           | :o:          |
 | search    | :o:           | :o:           | :o:           | :o:          |
+| params    |               |               |               | :o:          |
 | hash      | :o:           | :o:           | :o:           | :o:          |
 | query     |               |               | :o:           | :o:          |
 | path      |               |               | :o:           | :o:          |
@@ -140,4 +142,4 @@ urlObject = {
 | file      |               |               |               | :o:          |
 | fragment  |               |               |               | :o:          |
 
-また、 QueryString だけを専門に扱う [URISearchParams](URISearchParams) もあります
+QueryString を専門に扱う [URISearchParams](URISearchParams) もあります
