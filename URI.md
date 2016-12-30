@@ -13,8 +13,9 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 - [URI.parse](#uriparse) - URL を分解します
 - [URI.build](#uribuild) - URL を合成します
 - [URI.match](#urimatch) - URL の一部がマッチする場合に true を返します
-- [URI.getDir](#urigetdir) - URL の pathname からディレクトリ部分を取り出します
-- [URI.getExt](#urigetext) - URL の pathname から拡張子部分を取り出します
+- [URI.getDir](#urigetdir) - URL の pathname からディレクトリを取り出します
+- [URI.getExt](#urigetext) - URL の pathname からファイルの拡張子を取り出します
+- [URI.getFileExt](#urigetfileext) - URL の pathname からファイル名と拡張子を取り出します
 - [URI.resolve](#uriresolve) - 相対 URL から絶対 URL を生成します
 - [URI.normalize](#urinormalize) - URL を正規化します
 - [URI.isBlob](#uriisblob) - BlobURL で true を返します
@@ -255,7 +256,7 @@ URI.match("**/*.gif", "dir3/a1/b1/c1/d1.png"); // -> false
 
 ## URI.getDir
 
-URI.getDir(**url**:URLString|URLObject):URLString は、pathname のディレクトリ部分を返します。
+URI.getDir(**url**:URLString|URLObject):URLString は、pathname からディレクトリを返します。
 
 **url** は絶対パスでも相対パスでも受け付けます。
 
@@ -267,14 +268,28 @@ URI.getDir("blob:http://example.com/a/b/c.ext") // -> "/a/b/"
 
 ## URI.getExt
 
-URI.getExt(**url**:URLString|URLObject):URLString は、pathname の拡張子部分を返します。
+URI.getExt(**url**:URLString|URLObject):URLString は、pathname からファイルの拡張子を返します。
 
 **url** は絶対パスでも相対パスでも受け付けます。
 
 
 ```js
 URI.getExt("http://example.com/a/b/c.ext")      // -> "ext"
+URI.getExt("http://example.com/a/b/c.ext?a=1")  // -> "ext"
 URI.getExt("blob:http://example.com/a/b/c.ext") // -> "ext"
+```
+
+## URI.getFileExt
+
+URI.getFileExt(**url**:URLString|URLObject):URLString は、pathname からファイル名と拡張子を返します。
+
+**url** は絶対パスでも相対パスでも受け付けます。
+
+
+```js
+URI.getFileExt("http://example.com/a/b/c.ext")      // -> "c.ext"
+URI.getFileExt("http://example.com/a/b/c.ext?a=1")  // -> "c.ext"
+URI.getFileExt("blob:http://example.com/a/b/c.ext") // -> "c.ext"
 ```
 
 ## URI.resolve
@@ -390,3 +405,4 @@ encodeURIComponent が利用できない環境用です。
 URI.decode(**source**:String):String は decodeURIComponent の polyfill です。
 
 decodeURIComponent が利用できない環境用です。
+
