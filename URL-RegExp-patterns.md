@@ -24,7 +24,7 @@ const REGEXP_PATH =
 //  [1]         [2]           [3]
 ```
 
-## Path validate
+## Path pattern
 
 ```js
   // spec: http://tools.ietf.org/html/rfc3986#section-3.3
@@ -40,3 +40,10 @@ const REGEXP_PATH =
   //    sub-delims    = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / "," / ";" / "="
 ```
 
+## Scheme pattern
+
+```js
+  // spec: http://tools.ietf.org/html/rfc3986#section-3.1
+  //
+  //    scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
+```
