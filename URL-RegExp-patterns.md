@@ -24,3 +24,19 @@ const REGEXP_PATH =
 //  [1]         [2]           [3]
 ```
 
+## Path validate
+
+```js
+  // spec: http://tools.ietf.org/html/rfc3986#section-3.3
+  //
+  //    path          = path-abempty / path-absolute
+  //    path-abempty  = *( "/" segment )
+  //    path-absolute = "/" [ segment-nz *( "/" segment ) ]
+  //    segment       = *pchar
+  //    segment-nz    = 1*pchar
+  //    pchar         = unreserved / pct-encoded / sub-delims / ":" / "@"
+  //    unreserved    = ALPHA / DIGIT / "-" / "." / "_" / "~"
+  //    pct-encoded   = "%" HEXDIG HEXDIG
+  //    sub-delims    = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / "," / ";" / "="
+```
+
