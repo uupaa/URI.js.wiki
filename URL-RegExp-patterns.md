@@ -5,7 +5,7 @@ const REGEXP_URL =
 //  https://             user:pass@    host.name    :port   /dir/f.ext  ?key=value    #hash
 //  [1]                  [2]           [3]          [4]     [5]         [6]           [7]
 
-const REGEXP_BLOB_URL =
+const REGEXP_BLOB =
   /^blob:([\w\+\-\.]+:)\/\/(?:([^\/:]+)(?::(\d*))?)\/([-0-9A-F]+)(?:(#.*))?$/;
 //       ~~~~~~~~~~~~~~       ~~~~~~~~~    ~~~~~     ~~~~~~~~~~~~   ~~~~~
 //       https://             host.name    :port     UUID           #hash
